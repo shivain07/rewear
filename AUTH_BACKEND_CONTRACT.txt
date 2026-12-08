@@ -1,0 +1,312 @@
+ReWear backend auth contract
+================================
+Source of truth as of this file. Use these names. Do not invent imports,
+endpoint paths, cookie names, or response wrappers.
+
+Package: @rewear/shared
+Zod version in that package: ^4.6.7
+
+
+1. Shared package structure
+---------------------------
+
+packages/
+  shared/
+    package.json
+    src/
+      index.ts          barrel: re-exports every module below
+      common.ts
+      auth.ts           login / register / session schemas
+      products.ts
+      sellers.ts
+      requests.ts
+      conversations.ts
+      images.ts
+
+package.json exports (import path -> file):
+
+  "@rewear/shared"                 -> ./src/index.ts
+  "@rewear/shared/common"          -> ./src/common.ts
+  "@rewear/shared/auth"            -> ./src/auth.ts
+  "@rewear/shared/products"        -> ./src/products.ts
+  "@rewear/shared/sellers"         -> ./src/sellers.ts
+  "@rewear/shared/requests"        -> ./src/requests.ts
+  "@rewear/shared/conversations"   -> ./src/conversations.ts
+  "@rewear/shared/images"          -> ./src/images.ts
+
+The web app already depends on "@rewear/shared": "workspace:*"
+(apps/web/package.json).
+
+How to import auth schemas (either form is valid):
+
+  import {
+    loginSchema,
+    registerSchema,
+    authUserSchema,
+    authSessionSchema,
+    userRoleSchema,
+    type LoginInput,
+    type RegisterInput,
+    type AuthUser,
+    type AuthSession,
+    type UserRole,
+  } from "@rewear/shared/auth";
+
+  // same symbols, via the barrel:
+  import { loginSchema, type AuthUser } from "@rewear/shared";
+
+The API itself imports schemas from the subpath, not the barrel:
+
+  import { loginSchema, registerSchema } from "@rewear/shared/auth";
+  import type { AuthUser } from "@rewear/shared/auth";
+
+There is no separate auth.validation.ts. Schemas live only in
+packages/shared/src/auth.ts.
+
+
+2. Auth validation schemas
+--------------------------
+File: packages/shared/src/auth.ts
+
+Exported Zod schemas:
+
+  userRoleSchema
+    z.enum(["buyer", "seller", "admin"])
+
+  registerSchema
+    {
+      name:     string, trim, min 2, max 100
+      email:    string, trim, email, max 255
+      password: string, min 8, max 72
+    }
+
+  loginSchema
+    {
+      email:    string, trim, email, max 255
+      password: string, min 1, max 72
+    }
+
+  authUserSchema
+    {
+      id:        string uuid
+      name:      string
+      email:     string email
+      role:      userRoleSchema
+      createdAt: ISO datetime   (Zod 4: z.iso.datetime())
+    }
+
+  authSessionSchema
+    {
+      user:        authUserSchema
+      accessToken: string
+    }
+
+Exported inferred types (same file):
+
+  UserRole       = z.infer<typeof userRoleSchema>
+  RegisterInput  = z.infer<typeof registerSchema>
+  LoginInput     = z.infer<typeof loginSchema>
+  AuthUser       = z.infer<typeof authUserSchema>
+  AuthSession    = z.infer<typeof authSessionSchema>
+
+Envelope helpers live in packages/shared/src/common.ts
+(also re-exported from "@rewear/shared" and "@rewear/shared/common"):
+
+  apiErrorSchema
+    {
+      success: false          (literal)
+      message?: string
+      errors?: Record<string, unknown>
+    }
+  type ApiErrorResponse
+
+  apiResponseSchema(dataSchema)
+    {
+      success: true           (literal)
+      data:    <dataSchema>
+      message?: string
+    }
+  type ApiResponse<T> = { success: true; data: T; message?: string }
+
+  paginatedResponseSchema / PaginatedResponse<T>
+    (not used by auth)
+
+Register and login bodies are validated with registerSchema.safeParse
+and loginSchema.safeParse on req.body. The server lowercases email
+before lookup and storage. New accounts are always created with
+role "buyer".
+
+Register validation failure is the only auth error that includes
+field errors:
+
+  HTTP 400
+  {
+    success: false,
+    message: "Invalid registration details",
+    errors: <zod flatten().fieldErrors>
+  }
+
+Login validation failure does NOT include field errors:
+
+  HTTP 400
+  {
+    success: false,
+    message: "Invalid login details"
+  }
+
+
+3. Backend auth routes
+----------------------
+Mounted in apps/api/src/server.ts:
+
+  app.use("/api/auth", authRouter);
+
+Router file: apps/api/src/modules/auth/auth.routes.ts
+
+CORS (server.ts):
+  origin: process.env.WEB_ORIGIN || "http://localhost:3000"
+  credentials: true
+
+The browser must send requests with credentials so the refresh cookie
+is stored and sent. The access token is NOT a cookie.
+
+Cookie (set on register, login, refresh, and role switch):
+
+  name:     rewear_refresh_token
+  value:    opaque random token (base64url, 48 bytes). Never returned in JSON.
+  httpOnly: true
+  secure:   true only when NODE_ENV === "production"
+  sameSite: "lax"
+  path:     "/api/auth"
+  expires:  now + REFRESH_TOKEN_TTL_DAYS (env, default 7)
+
+Because path is "/api/auth", the browser only attaches this cookie to
+requests under /api/auth (refresh, logout). It is not sent to other
+API routes.
+
+Access token:
+  JWT in the JSON body field data.accessToken.
+  Protected routes require header:
+    Authorization: Bearer <accessToken>
+  Default TTL: env JWT_ACCESS_TTL or "15m".
+  JWT claims: sub = user id, role = user role.
+  Issuer "rewear-api", audience "rewear-client".
+
+Successful register, login, refresh, become-seller, and become-buyer
+all return the same session body. That body matches AuthSession
+inside the common success envelope (ApiResponse<AuthSession>):
+
+  {
+    success: true,
+    data: {
+      user: {
+        id: string,          // uuid
+        name: string,
+        email: string,
+        role: "buyer" | "seller" | "admin",
+        createdAt: string    // ISO datetime
+      },
+      accessToken: string
+    }
+  }
+
+GET /me returns the user alone, not an AuthSession:
+
+  {
+    success: true,
+    data: {
+      id, name, email, role, createdAt
+    }
+  }
+
+Logout returns no data field (this is not ApiResponse<T>):
+
+  {
+    success: true,
+    message: "Logged out successfully"
+  }
+
+Generic failures:
+
+  { success: false, message: string }
+
+Unhandled errors become HTTP 500:
+
+  { success: false, message: "Internal server error" }
+
+
+Endpoints
+---------
+
+POST /api/auth/register
+  Auth: none
+  Body: RegisterInput  { name, email, password }
+  201:  ApiResponse<AuthSession>   (sets refresh cookie)
+  400:  invalid body, includes errors.fieldErrors
+  409:  { success: false, message: "An account with this email already exists" }
+
+POST /api/auth/login
+  Auth: none
+  Body: LoginInput  { email, password }
+  200:  ApiResponse<AuthSession>   (sets refresh cookie)
+  400:  { success: false, message: "Invalid login details" }
+  401:  { success: false, message: "Invalid email or password" }
+        (same message for unknown email and wrong password)
+
+POST /api/auth/refresh
+  Auth: cookie rewear_refresh_token only. No JSON body. No Bearer token.
+  200:  ApiResponse<AuthSession>
+        Rotates the refresh token: old session revoked, new cookie set,
+        new accessToken in the body. user is included again.
+  401:  cookie missing
+        { success: false, message: "Refresh token missing" }
+  401:  reuse of a revoked token (cookie cleared)
+        { success: false, message: "Refresh token reuse detected. Please log in again." }
+  401:  unknown, expired, or otherwise invalid session (cookie cleared)
+        { success: false, message: "Refresh session is invalid. Please log in again." }
+
+POST /api/auth/logout
+  Auth: cookie if present. No Bearer token required.
+  Revokes the matching refresh session when the cookie is present,
+  then clears the cookie. Always 200 if no server error, even with no cookie.
+  200:  { success: true, message: "Logged out successfully" }
+
+GET /api/auth/me
+  Auth: Authorization: Bearer <accessToken>
+  200:  ApiResponse<AuthUser>     data is the user object, not { user, accessToken }
+  401:  { success: false, message: "Authentication required" }
+        (missing or non-Bearer Authorization header)
+  401:  { success: false, message: "Invalid or expired access token" }
+  404:  { success: false, message: "User not found" }
+
+POST /api/auth/become-seller
+  Auth: Bearer access token
+  Body: none
+  200:  ApiResponse<AuthSession>   role becomes "seller"; new accessToken; cookie refreshed
+  401:  same messages as /me
+  404:  { success: false, message: "User not found" }
+
+POST /api/auth/become-buyer
+  Auth: Bearer access token
+  Body: none
+  200:  ApiResponse<AuthSession>   role becomes "buyer"; new accessToken; cookie refreshed
+  401:  same messages as /me
+  404:  { success: false, message: "User not found" }
+
+
+Frontend implications (from this contract only)
+------------------------------------------------
+- Validate forms with registerSchema and loginSchema from @rewear/shared/auth.
+- Type the logged-in user as AuthUser.
+- Type register / login / refresh / role-switch JSON as ApiResponse<AuthSession>.
+- Type GET /me JSON as ApiResponse<AuthUser>.
+- Store accessToken in memory (or your auth store). Send it as
+  Authorization: Bearer on protected calls.
+- Send register, login, refresh, and logout with credentials: "include"
+  so the httpOnly cookie is set and returned. Do not read the refresh
+  token from JavaScript; it is not in the JSON.
+- Refresh is POST /api/auth/refresh with an empty body and credentials.
+  Replace both user and accessToken from data.
+- Logout is POST /api/auth/logout with credentials. Ignore any token in
+  the body; the success payload has only success and message.
+- /me does not return a new accessToken.

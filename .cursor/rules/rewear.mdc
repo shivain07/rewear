@@ -1,0 +1,18 @@
+
+---
+description: ReWear project context, architecture, coding conventions and development workflow
+alwaysApply: true
+---
+
+Read and follow the project instructions in `knowledge.md` at the repository root.
+Read and follow the next progress instructions in `progress.md` at the repository root to know what is done and what to do next.
+
+Before implementing anything:
+- Inspect the existing codebase.
+- Read relevant files and shared package exports.
+- Do not assume suggested code from previous conversations was implemented.
+- Do not invent API endpoints or response contracts.
+- Follow the backend and frontend conventions in knowledge.md.
+- Implement incrementally, one logical step at a time.
+- Explain file changes and provide testing instructions.
+- Never claim tests or migrations passed unless verified.

@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
-import { z } from "zod";
 import { eq } from "drizzle-orm";
+import { loginSchema, registerSchema } from "@rewear/shared/auth";
 
 import { db } from "../../infrastructure/database/client.js";
 import {
@@ -30,17 +30,6 @@ const cookieOptions = {
     sameSite: "lax" as const,
     path: "/api/auth",
 };
-
-const registerSchema = z.object({
-    name: z.string().trim().min(2).max(100),
-    email: z.string().trim().email().max(255),
-    password: z.string().min(8).max(72),
-});
-
-const loginSchema = z.object({
-    email: z.string().trim().email().max(255),
-    password: z.string().min(1).max(72),
-});
 
 function setRefreshCookie(res: Response, token: string) {
     const expires = getRefreshTokenExpiry();

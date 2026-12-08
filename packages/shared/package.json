@@ -4,6 +4,16 @@
     "private": true,
     "type": "module",
     "exports": {
-        ".": "./src/index.ts"
+        ".": "./src/index.ts",
+        "./common": "./src/common.ts",
+        "./auth": "./src/auth.ts",
+        "./products": "./src/products.ts",
+        "./sellers": "./src/sellers.ts",
+        "./requests": "./src/requests.ts",
+        "./conversations": "./src/conversations.ts",
+        "./images": "./src/images.ts"
+    },
+    "dependencies": {
+        "zod": "^4.6.7"
     }
 }

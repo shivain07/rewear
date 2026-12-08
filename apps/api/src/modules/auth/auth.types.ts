@@ -1,11 +1,10 @@
+import type { AuthUser } from "@rewear/shared/auth";
+
 import type { users } from "../../infrastructure/database/schema.js";
 
-export type User = typeof users.$inferSelect;
+export type { AuthUser };
 
-export type AuthUser = Pick<
-    User,
-    "id" | "name" | "email" | "role" | "createdAt"
->;
+export type User = typeof users.$inferSelect;
 
 export type AuthContext = {
     userId: string;
@@ -18,6 +17,6 @@ export function toAuthUser(user: User): AuthUser {
         name: user.name,
         email: user.email,
         role: user.role,
-        createdAt: user.createdAt,
+        createdAt: user.createdAt.toISOString(),
     };
 }

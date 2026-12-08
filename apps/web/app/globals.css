@@ -1,52 +1,136 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --radius-sm: var(--radius);
+    --radius-md: var(--radius);
+    --radius-lg: var(--radius);
+    --radius-xl: var(--radius);
+    --font-heading: var(--font-sans);
+}
+
+/*
+ * ReWear theme.
+ * A new theme only needs to replace the values in this block.
+ * Buttons, inputs, type, radius, and page widths read these variables.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    --radius: 0.75rem;
+    --control-height: 2.5rem;
+    --control-padding-x: 1rem;
+    --control-font-size: 0.875rem;
+    --control-icon: 1rem;
+    --text-title: 1.875rem;
+    --text-panel-title: 1.5rem;
+    --header-height: 4rem;
+    --mobile-nav-height: 4rem;
+    --page-width: 72rem;
+    --auth-width: 24rem;
+    --space-page: 2.5rem;
+    --space-panel: 1.5rem;
+
+    --background: oklch(0.985 0.002 95);
+    --foreground: oklch(0.22 0.006 285);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.22 0.006 285);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.22 0.006 285);
+    --primary: oklch(0.46 0.08 155);
+    --primary-foreground: oklch(0.985 0.002 95);
+    --secondary: oklch(0.96 0.003 95);
+    --secondary-foreground: oklch(0.24 0.008 285);
+    --muted: oklch(0.96 0.003 95);
+    --muted-foreground: oklch(0.5 0.012 285);
+    --accent: oklch(0.96 0.003 95);
+    --accent-foreground: oklch(0.24 0.008 285);
+    --destructive: oklch(0.55 0.2 25);
+    --border: oklch(0.91 0.004 95);
+    --input: oklch(0.91 0.004 95);
+    --ring: oklch(0.55 0.08 155);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@utility control {
+    height: var(--control-height);
+    padding-inline: var(--control-padding-x);
+    font-size: var(--control-font-size);
+    line-height: 1.25rem;
+    border-radius: var(--radius);
 }
 
-html,
+@utility control-square {
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    border-radius: var(--radius);
+}
+
+@utility control-icon {
+    width: var(--control-icon);
+    height: var(--control-icon);
+}
+
+@utility type-body {
+    font-size: var(--control-font-size);
+    line-height: 1.45;
+}
+
+@utility type-title {
+    font-size: var(--text-title);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+@utility type-panel-title {
+    font-size: var(--text-panel-title);
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+@utility surface {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--card-foreground);
+}
+
+@utility page {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--control-padding-x);
+}
+
+@utility auth-frame {
+    width: 100%;
+    max-width: var(--auth-width);
+    margin-inline: auto;
+    padding-inline: var(--control-padding-x);
+    padding-block: var(--space-page);
+}
+
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.imgDark {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
-  }
+    background: var(--background);
+    color: var(--foreground);
 }
