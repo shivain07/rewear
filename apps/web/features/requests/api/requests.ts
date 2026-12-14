@@ -35,3 +35,14 @@ export async function declineRequest(id: string) {
 
     return response.data;
 }
+
+export async function listSentRequests(){
+    const response = await api.get<ApiResponse<RequestListItem[]>>(requestApi.sent);
+
+    return response.data;
+}
+
+export async function cancelRequest(id: string) {
+    const response = await api.patch<ApiResponse<ProductRequest>>(requestApi.cancel(id));
+    return response.data;
+}

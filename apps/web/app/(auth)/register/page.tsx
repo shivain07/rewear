@@ -5,7 +5,7 @@ export default function RegisterPage() {
     return (
         <AuthPanel
             title="Create an account"
-            description="New accounts start as buyers. You can sell later from the same account."
+            description="We'll email you a verification link. New accounts start as buyers."
         >
             <RegisterForm />
         </AuthPanel>

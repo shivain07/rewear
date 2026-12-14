@@ -1,6 +1,6 @@
 # ReWear — Development Progress
 
-Last updated: 8 December 2026 (product detail, conversations, seller workspace)
+Last updated: 14 December 2026 (email verification and Google sign-in)
 
 ## 1. Current Project Status
 
@@ -292,7 +292,7 @@ The following implementation has been discussed but needs repository verificatio
 
 ### Frontend Milestone 1 — Authentication
 
-**Status: Login, registration, session restoration, and logout are in place. Protected routes are still pending.**
+**Status: Login, registration, email verification, Google sign-in, session restoration, and logout are in place. Protected routes are still pending.**
 
 Protected routes stay open until private pages exist. Product browsing does not need a session.
 
@@ -316,7 +316,9 @@ Then implement:
 - [x] Registration API function.
 - [x] Login form. Route `/login`. Uses `loginSchema`, `useLogin`, and `setAuth`. API paths live in `apps/web/lib/api/endpoints.ts`.
 - [x] Registration form. Route `/register`. Uses `registerSchema` and `useRegister`.
-- [x] TanStack Query authentication mutations. Login and registration both call `setAuth` through `useEstablishSession`.
+- [x] TanStack Query authentication mutations. Login and Google sign-in call `setAuth` through `useEstablishSession`. Registration does not start a session.
+- [x] Email verification. `POST /api/auth/register` stores an unverified user and emails a link through Resend (`RESEND_API_KEY`, `EMAIL_FROM`, link host `WEB_ORIGIN`). The link opens `/verify-email`, which calls `GET /api/auth/verify-email`. Success sends the user to `/login`. Unverified logins return 403 `EMAIL_NOT_VERIFIED`. Disposable domains are rejected with mailchecker. Existing users are backfilled as already verified. Verification sends are capped at 3 per account per hour (`VERIFY_EMAIL_MAX_PER_HOUR`, default 3) plus a 60s cooldown between sends; extra register/resend attempts get the same success response without sending mail.
+- [x] Google sign-in. `POST /api/auth/google` verifies a Google ID token (`GOOGLE_CLIENT_ID`). The web app shows **Continue with Google** when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. A matching email links onto the existing account. Google-only accounts have no password.
 - [x] Zustand authentication integration.
 - [x] Access token refresh.
 - [x] Session restoration. On load, `useRestoreSession` calls `POST /api/auth/refresh` once. The store starts as `sessionStatus: "pending"` so the header does not flash logged-out. Success calls `setAuth`. A failed refresh only calls `clearAuth` while the status is still `pending`, so a login that finishes during that request is kept. The header shows the user name when authenticated.
@@ -355,7 +357,7 @@ After authentication, continue in this order.
 - [x] Received requests. Shown on `/sell` from `GET /api/requests/received`.
 - [x] Request details. Title, price, type, and status. Open conversation when the inbox row is loaded.
 - [x] Accept/decline actions. `PATCH /api/requests/:id/accept` and `PATCH /api/requests/:id/decline`.
-- [x] Seller product management. Shop profile, create listing (`POST /api/products`), stock (`PATCH /api/sellers/me/products/:id/stock`), and archive (`DELETE /api/products/:id`). Photo upload is still separate.
+- [x] Seller product management. Shop profile, create listing (`POST /api/products`), edit listing (`PATCH /api/products/:id`), stock (`PATCH /api/sellers/me/products/:id/stock`), archive (`DELETE /api/products/:id`), and ImageKit photos (upload-auth, attach, delete).
 - [x] Request status updates.
 
 ### Milestone 5 — Inbox and messaging
@@ -485,7 +487,7 @@ We are currently at:
 
 Visual styling is driven by the `:root` theme in `apps/web/app/globals.css`. Control height, type, radius, and page widths live there. Buttons and inputs use the shared `control` size, so a new theme is a change to that block.
 
-Next step: buyer sent requests, then listing photos. Product detail, the conversation CTA, inbox, and the seller workspace on `/sell` are in place. Photo upload still uses the ImageKit endpoints and is not in the sell form yet. Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
+Next step: buyer sent requests page. Product detail, the conversation CTA, inbox, and the seller workspace on `/sell` are in place, including listing photos (post-create and per-listing manage on `/sell`). Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
 
 The marketplace shell lives under `app/(marketplace)`. Login and registration use `app/(auth)` and do not show the marketplace header or bottom navigation. Access tokens stay in the Zustand auth store. Refresh uses `POST /api/auth/refresh` with the HTTP-only cookie, through an Axios client that has no interceptors, so a failed refresh cannot retry itself. Category links filter with the exact strings `Clothes` and `Shoes`.
 

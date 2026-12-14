@@ -17,3 +17,13 @@ export function getApiErrorMessage(error: unknown, fallback: string) {
         ? message
         : fallback;
 }
+
+export function getApiErrorCode(error: unknown) {
+    if (!axios.isAxiosError<ApiErrorResponse>(error)) {
+        return null;
+    }
+
+    const code = error.response?.data?.code;
+
+    return typeof code === "string" && code.length > 0 ? code : null;
+}

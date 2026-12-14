@@ -1,5 +1,13 @@
 import type { ApiResponse } from "@rewear/shared/common";
-import type { CreateProductInput, Product } from "@rewear/shared/products";
+import type {
+    AttachProductImageInput,
+    ProductImageUploadAuth,
+} from "@rewear/shared/images";
+import type {
+    CreateProductInput,
+    Product,
+    UpdateProductInput,
+} from "@rewear/shared/products";
 import type {
     CreateSellerProfileInput,
     PublicSellerProfile,
@@ -54,6 +62,50 @@ export async function listMyProducts(query: Partial<SellerProductsQuery>) {
 
 export async function createListing(input: CreateProductInput) {
     const response = await api.post<ApiResponse<Product>>(productApi.list, input);
+
+    return response.data;
+}
+
+export async function updateListing(id: string, input: UpdateProductInput) {
+    const response = await api.patch<ApiResponse<Product>>(productApi.byId(id), input);
+
+    return response.data;
+}
+
+export type ProductImageRecord = {
+    id: string;
+    productId: string;
+    imageKitFileId: string | null;
+    imageUrl: string;
+    altText: string | null;
+    position: number;
+    createdAt: string;
+};
+
+export async function getProductImageUploadAuth(productId: string) {
+    const response = await api.post<ApiResponse<ProductImageUploadAuth>>(
+        productApi.uploadAuth(productId),
+    );
+
+    return response.data;
+}
+
+export async function attachProductImage(
+    productId: string,
+    input: AttachProductImageInput,
+) {
+    const response = await api.post<ApiResponse<ProductImageRecord>>(
+        productApi.images(productId),
+        input,
+    );
+
+    return response.data;
+}
+
+export async function removeProductImage(productId: string, imageId: string) {
+    const response = await api.delete<ApiResponse<{ id: string }>>(
+        productApi.image(productId, imageId),
+    );
 
     return response.data;
 }

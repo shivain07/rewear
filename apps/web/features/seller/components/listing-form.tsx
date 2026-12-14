@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -18,12 +19,17 @@ import { TextAreaField } from "@/components/shared/text-area-field";
 import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
 import { conditionLabels, listingTypeLabels } from "@/features/products/labels";
+import { ListingPhotosManager } from "@/features/seller/components/listing-photos-manager";
 import { createListing } from "@/features/seller/api/seller";
 import { getApiErrorMessage } from "@/lib/api/error-message";
 import { marketplaceCategories } from "@/lib/constants/marketplace";
 
 export function ListingForm() {
     const queryClient = useQueryClient();
+    const [photosFor, setPhotosFor] = useState<{
+        id: string;
+        title: string;
+    } | null>(null);
     const form = useForm<ListingFormInput>({
         resolver: zodResolver(createProductSchema),
         defaultValues: {
@@ -39,7 +45,9 @@ export function ListingForm() {
     });
     const create = useMutation({
         mutationFn: createListing,
-        onSuccess: async () => {
+        onSuccess: async (response) => {
+            const product = response.data;
+            setPhotosFor({ id: product.id, title: product.title });
             form.reset();
             await queryClient.invalidateQueries({ queryKey: ["seller", "products"] });
             await queryClient.invalidateQueries({ queryKey: ["seller", "dashboard"] });
@@ -148,12 +156,16 @@ export function ListingForm() {
                           : null
                 }
             />
-            {create.isSuccess ? (
-                <p className="type-body text-muted-foreground">Listing created.</p>
-            ) : null}
             <Button type="submit" className="w-fit" disabled={create.isPending}>
                 {create.isPending ? "Saving…" : "Create listing"}
             </Button>
+            {photosFor ? (
+                <ListingPhotosManager
+                    productId={photosFor.id}
+                    productTitle={photosFor.title}
+                    onDone={() => setPhotosFor(null)}
+                />
+            ) : null}
         </form>
     );
 }

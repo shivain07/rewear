@@ -8,6 +8,7 @@ export default function MessagesPage() {
             <PageSection
                 title="Inbox"
                 description="Conversations open when a buyer sends a purchase or rent request."
+                marginTop={4}
             >
                 <InboxList />
             </PageSection>

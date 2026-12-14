@@ -2,8 +2,11 @@ import type { ApiResponse } from "@rewear/shared/common";
 import type {
     AuthSession,
     AuthUser,
+    GoogleSignInInput,
     LoginInput,
     RegisterInput,
+    RegisterPending,
+    ResendVerificationInput,
 } from "@rewear/shared/auth";
 
 import { api, refreshClient } from "@/lib/api/axios";
@@ -17,10 +20,36 @@ export type LogoutResponse = {
 let refreshPromise: Promise<ApiResponse<AuthSession>> | null = null;
 
 export async function register(input: RegisterInput) {
-    const response = await api.post<ApiResponse<AuthSession>>(
+    const response = await api.post<ApiResponse<RegisterPending>>(
         authApi.register,
         input,
     );
+
+    return response.data;
+}
+
+export async function verifyEmail(token: string) {
+    const response = await api.get<{ success: true; message?: string }>(
+        authApi.verifyEmail,
+        { params: { token } },
+    );
+
+    return response.data;
+}
+
+export async function resendVerification(input: ResendVerificationInput) {
+    const response = await api.post<{ success: true; message?: string }>(
+        authApi.resendVerification,
+        input,
+    );
+
+    return response.data;
+}
+
+export async function googleSignIn(idToken: GoogleSignInInput["idToken"]) {
+    const response = await api.post<ApiResponse<AuthSession>>(authApi.google, {
+        idToken,
+    });
 
     return response.data;
 }

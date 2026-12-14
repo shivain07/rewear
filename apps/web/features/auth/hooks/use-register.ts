@@ -1,15 +1,19 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 import { register } from "@/features/auth/api/auth";
-import { useEstablishSession } from "@/features/auth/hooks/use-establish-session";
+import { appRoutes } from "@/lib/api/endpoints";
 
 export function useRegister() {
-    const establishSession = useEstablishSession();
+    const router = useRouter();
 
     return useMutation({
         mutationFn: register,
-        onSuccess: establishSession,
+        onSuccess: (pending) => {
+            const email = encodeURIComponent(pending.data.email);
+            router.push(`${appRoutes.registerCheckEmail}?email=${email}`);
+        },
     });
 }

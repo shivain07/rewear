@@ -64,6 +64,20 @@
       "when": 1795603027123,
       "tag": "0008_noisy_random",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797233393092,
+      "tag": "0009_red_maginty",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797240673326,
+      "tag": "0010_real_black_tarantula",
+      "breakpoints": true
     }
   ]
 }

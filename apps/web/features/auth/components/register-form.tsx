@@ -7,7 +7,9 @@ import { registerSchema, type RegisterInput } from "@rewear/shared/auth";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/shared/form-alert";
 import { TextField } from "@/components/shared/text-field";
+import { AuthDivider } from "@/features/auth/components/auth-divider";
 import { AuthSwitch } from "@/features/auth/components/auth-switch";
+import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { useRegister } from "@/features/auth/hooks/use-register";
 import { appRoutes } from "@/lib/api/endpoints";
 import { getApiErrorMessage } from "@/lib/api/error-message";
@@ -28,8 +30,11 @@ export function RegisterForm() {
     });
 
     return (
-        <form
-            className="grid gap-4"
+        <div className="grid min-w-0 gap-4">
+            <GoogleSignInButton />
+            <AuthDivider />
+            <form
+            className="grid min-w-0 gap-4"
             noValidate
             onSubmit={handleSubmit((values) => {
                 registerMutation.mutate(values);
@@ -80,6 +85,7 @@ export function RegisterForm() {
                 href={appRoutes.login}
                 label="Log in"
             />
-        </form>
+            </form>
+        </div>
     );
 }

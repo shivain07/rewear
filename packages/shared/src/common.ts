@@ -3,6 +3,7 @@ import { z } from "zod";
 export const apiErrorSchema = z.object({
     success: z.literal(false),
     message: z.string().optional(),
+    code: z.string().optional(),
     errors: z.record(z.string(), z.unknown()).optional(),
 });
 

@@ -11,3 +11,16 @@ export const attachProductImageSchema = z.object({
 export type AttachProductImageInput = z.infer<
     typeof attachProductImageSchema
 >;
+
+/** `POST /api/products/:id/images/upload-auth` — client upload to ImageKit. */
+export const productImageUploadAuthSchema = z.object({
+    token: z.string(),
+    expire: z.number(),
+    signature: z.string(),
+    publicKey: z.string(),
+    folder: z.string(),
+});
+
+export type ProductImageUploadAuth = z.infer<
+    typeof productImageUploadAuthSchema
+>;

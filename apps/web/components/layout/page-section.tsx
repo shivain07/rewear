@@ -2,10 +2,12 @@ export function PageSection({
     title,
     description,
     children,
+    marginTop = 8,
 }: {
     title: string;
     description?: string;
     children: React.ReactNode;
+    marginTop?: number;
 }) {
     return (
         <section className="page py-(--space-page)">
@@ -15,7 +17,7 @@ export function PageSection({
                     {description}
                 </p>
             ) : null}
-            <div className="mt-8">{children}</div>
+            <div className={`mt-${marginTop}`}>{children}</div>
         </section>
     );
 }

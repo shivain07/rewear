@@ -125,7 +125,7 @@ export function ConversationThread({ conversationId }: { conversationId: string 
                                 <div className={cn("surface max-w-[36rem] px-4 py-3", mine && "bg-secondary")}>
                                     <p className="type-body whitespace-pre-wrap">{message.body}</p>
                                     <p className="type-body mt-2 text-muted-foreground">
-                                        {mine ? "You" : "Them"}
+                                        {mine ? "You" : summary?.otherParticipantName ?? "Them"}
                                         {message.createdAt ? ` · ${formatMessageTime(message.createdAt)}` : ""}
                                     </p>
                                 </div>

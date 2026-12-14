@@ -7,6 +7,8 @@ export const appRoutes = {
     search: "/search",
     login: "/login",
     register: "/register",
+    registerCheckEmail: "/register/check-email",
+    verifyEmail: "/verify-email",
     favourites: "/favourites",
     messages: "/messages",
     profile: "/profile",
@@ -14,11 +16,15 @@ export const appRoutes = {
     category: (slug: string) => `/category/${encodeURIComponent(slug)}`,
     product: (id: string) => `/product/${encodeURIComponent(id)}`,
     conversation: (id: string) => `/messages/${encodeURIComponent(id)}`,
+    requests: "/requests",
 } as const;
 
 export const authApi = {
     register: "/api/auth/register",
+    verifyEmail: "/api/auth/verify-email",
+    resendVerification: "/api/auth/resend-verification",
     login: "/api/auth/login",
+    google: "/api/auth/google",
     refresh: "/api/auth/refresh",
     logout: "/api/auth/logout",
     me: "/api/auth/me",

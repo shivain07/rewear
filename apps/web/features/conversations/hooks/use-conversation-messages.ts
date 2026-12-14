@@ -13,6 +13,6 @@ export function useConversationMessages(conversationId: string) {
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) =>
             lastPage.data.hasMore ? (lastPage.data.nextCursor ?? undefined) : undefined,
-        refetchInterval: 4_000,
+        refetchInterval: 1000*12, // 12 seconds
     });
 }

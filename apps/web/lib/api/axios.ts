@@ -8,6 +8,9 @@ export { apiBaseUrl };
 const AUTH_ROUTES_WITHOUT_REFRESH = [
     authApi.login,
     authApi.register,
+    authApi.verifyEmail,
+    authApi.resendVerification,
+    authApi.google,
     authApi.refresh,
     authApi.logout,
 ];

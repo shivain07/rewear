@@ -11,13 +11,19 @@ import {
 
 import { db } from "../../infrastructure/database/client.js";
 
+import { alias } from "drizzle-orm/pg-core";
+
 import {
     products,
     requests,
     conversations,
     messages,
     notifications,
+    users,
 } from "../../infrastructure/database/schema.js";
+
+const buyerUser = alias(users, "buyer_user");
+const sellerUser = alias(users, "seller_user");
 
 
 export class RequestError extends Error {
@@ -293,6 +299,8 @@ export const getMyConversations = async (userId: string) => {
             requestStatus: requests.status,
             buyerId: conversations.buyerId,
             sellerId: conversations.sellerId,
+            buyerName: buyerUser.name,
+            sellerName: sellerUser.name,
             updatedAt: conversations.updatedAt,
 
             lastMessageId:sql`${lastMessageIdSubQuery}`,
@@ -314,6 +322,8 @@ export const getMyConversations = async (userId: string) => {
             products,
             eq(requests.productId, products.id),
         )
+        .innerJoin(buyerUser, eq(conversations.buyerId, buyerUser.id))
+        .innerJoin(sellerUser, eq(conversations.sellerId, sellerUser.id))
         .where(
             or(
                 eq(conversations.buyerId, userId),
@@ -323,10 +333,12 @@ export const getMyConversations = async (userId: string) => {
         .orderBy(desc(conversations.updatedAt))
         .limit(50);
 
-    return rows.map((row) => ({
+    return rows.map(({ buyerName, sellerName, ...row }) => ({
         ...row,
         isBuyer: row.buyerId === userId,
         otherParticipantId:
             row.buyerId === userId ? row.sellerId : row.buyerId,
+        otherParticipantName:
+            row.buyerId === userId ? sellerName : buyerName,
     }));
 };

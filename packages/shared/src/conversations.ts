@@ -44,6 +44,8 @@ export type ConversationSummary = {
     unreadCount: number | string;
     isBuyer: boolean;
     otherParticipantId: string;
+    /** Other participant account name (`users.name`) for the authenticated viewer. */
+    otherParticipantName: string;
 };
 
 /** `GET /api/conversations/:id/messages`. */

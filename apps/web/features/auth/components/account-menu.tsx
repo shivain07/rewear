@@ -70,6 +70,9 @@ export function AccountMenu() {
                     <DropdownMenuItem render={<Link href={appRoutes.favourites} />}>
                         Favourites
                     </DropdownMenuItem>
+                    <DropdownMenuItem render={<Link href={appRoutes.requests} />}>
+                        Your requests
+                    </DropdownMenuItem>
                     <DropdownMenuItem render={<Link href={appRoutes.messages} />}>
                         Messages
                     </DropdownMenuItem>

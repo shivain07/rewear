@@ -86,13 +86,26 @@ Exported Zod schemas:
       password: string, min 1, max 72
     }
 
+  resendVerificationSchema
+    { email: string, trim, email, max 255 }
+
+  googleSignInSchema
+    { idToken: string, trim, min 1 }
+
+  verifyEmailQuerySchema
+    { token: string, trim, min 1 }
+
+  registerPendingSchema
+    { email: string email }
+
   authUserSchema
     {
-      id:        string uuid
-      name:      string
-      email:     string email
-      role:      userRoleSchema
-      createdAt: ISO datetime   (Zod 4: z.iso.datetime())
+      id:              string uuid
+      name:            string
+      email:           string email
+      role:            userRoleSchema
+      emailVerifiedAt: ISO datetime | null
+      createdAt:       ISO datetime   (Zod 4: z.iso.datetime())
     }
 
   authSessionSchema
@@ -105,8 +118,11 @@ Exported inferred types (same file):
 
   UserRole       = z.infer<typeof userRoleSchema>
   RegisterInput  = z.infer<typeof registerSchema>
-  LoginInput     = z.infer<typeof loginSchema>
-  AuthUser       = z.infer<typeof authUserSchema>
+  LoginInput              = z.infer<typeof loginSchema>
+  ResendVerificationInput = z.infer<typeof resendVerificationSchema>
+  GoogleSignInInput       = z.infer<typeof googleSignInSchema>
+  RegisterPending         = z.infer<typeof registerPendingSchema>
+  AuthUser                = z.infer<typeof authUserSchema>
   AuthSession    = z.infer<typeof authSessionSchema>
 
 Envelope helpers live in packages/shared/src/common.ts
@@ -116,6 +132,7 @@ Envelope helpers live in packages/shared/src/common.ts
     {
       success: false          (literal)
       message?: string
+      code?:    string
       errors?: Record<string, unknown>
     }
   type ApiErrorResponse
@@ -170,7 +187,7 @@ CORS (server.ts):
 The browser must send requests with credentials so the refresh cookie
 is stored and sent. The access token is NOT a cookie.
 
-Cookie (set on register, login, refresh, and role switch):
+Cookie (set on login, Google sign-in, and refresh):
 
   name:     rewear_refresh_token
   value:    opaque random token (base64url, 48 bytes). Never returned in JSON.
@@ -192,8 +209,8 @@ Access token:
   JWT claims: sub = user id, role = user role.
   Issuer "rewear-api", audience "rewear-client".
 
-Successful register, login, refresh, become-seller, and become-buyer
-all return the same session body. That body matches AuthSession
+Successful login, Google sign-in, refresh, become-seller, and become-buyer
+all return the same session body. Register does not. That body matches AuthSession
 inside the common success envelope (ApiResponse<AuthSession>):
 
   {
@@ -204,6 +221,7 @@ inside the common success envelope (ApiResponse<AuthSession>):
         name: string,
         email: string,
         role: "buyer" | "seller" | "admin",
+        emailVerifiedAt: string | null,
         createdAt: string    // ISO datetime
       },
       accessToken: string
@@ -215,7 +233,7 @@ GET /me returns the user alone, not an AuthSession:
   {
     success: true,
     data: {
-      id, name, email, role, createdAt
+      id, name, email, role, emailVerifiedAt, createdAt
     }
   }
 
@@ -241,9 +259,42 @@ Endpoints
 POST /api/auth/register
   Auth: none
   Body: RegisterInput  { name, email, password }
-  201:  ApiResponse<AuthSession>   (sets refresh cookie)
+  Does not set a refresh cookie and does not return an access token.
+  201:  ApiResponse<RegisterPending>
+        { success: true, data: { email }, message: "Check your email to verify your account" }
+        Repeating register for an unverified email updates the password and resends
+        (or stays quiet during the 60s resend cooldown or the hourly send cap) with the same 201.
   400:  invalid body, includes errors.fieldErrors
+  400:  disposable domain
+        { success: false, message: "Disposable email addresses are not allowed",
+          code: "DISPOSABLE_EMAIL", errors: { email: ["..."] } }
   409:  { success: false, message: "An account with this email already exists" }
+        (verified account only)
+
+GET /api/auth/verify-email?token=
+  Auth: none
+  200:  { success: true, message: "Email verified. You can log in." }
+        No cookie and no access token.
+  400:  { success: false, message: "This verification link is invalid or has expired" }
+
+POST /api/auth/resend-verification
+  Auth: none
+  Body: ResendVerificationInput  { email }
+  200:  { success: true, message: "If that account is waiting for verification, we sent another email." }
+        Same response when the email is unknown, already verified, inside the 60s cooldown,
+        or when the account already received VERIFY_EMAIL_MAX_PER_HOUR sends (default 3) in the last hour.
+  400:  invalid body
+
+POST /api/auth/google
+  Auth: none
+  Body: GoogleSignInInput  { idToken }
+  Verifies the Google ID token (audience GOOGLE_CLIENT_ID). Links googleSub when
+  the Google email matches an existing user. New users are created already verified.
+  200:  ApiResponse<AuthSession>   (sets refresh cookie)
+  400:  disposable email, or Google account has no verified email
+  401:  { success: false, message: "Google sign-in failed" }
+  409:  { success: false, message: "An account with this email already exists" }
+        (email is already linked to a different Google account)
 
 POST /api/auth/login
   Auth: none
@@ -251,7 +302,9 @@ POST /api/auth/login
   200:  ApiResponse<AuthSession>   (sets refresh cookie)
   400:  { success: false, message: "Invalid login details" }
   401:  { success: false, message: "Invalid email or password" }
-        (same message for unknown email and wrong password)
+        (same message for unknown email, wrong password, and Google-only accounts)
+  403:  { success: false, message: "Please verify your email before logging in.",
+          code: "EMAIL_NOT_VERIFIED" }
 
 POST /api/auth/refresh
   Auth: cookie rewear_refresh_token only. No JSON body. No Bearer token.
@@ -262,7 +315,7 @@ POST /api/auth/refresh
         { success: false, message: "Refresh token missing" }
   401:  reuse of a revoked token (cookie cleared)
         { success: false, message: "Refresh token reuse detected. Please log in again." }
-  401:  unknown, expired, or otherwise invalid session (cookie cleared)
+  401:  unknown, expired, unverified user, or otherwise invalid session (cookie cleared)
         { success: false, message: "Refresh session is invalid. Please log in again." }
 
 POST /api/auth/logout
@@ -298,7 +351,12 @@ Frontend implications (from this contract only)
 ------------------------------------------------
 - Validate forms with registerSchema and loginSchema from @rewear/shared/auth.
 - Type the logged-in user as AuthUser.
-- Type register / login / refresh / role-switch JSON as ApiResponse<AuthSession>.
+- Type login / Google / refresh / role-switch JSON as ApiResponse<AuthSession>.
+- Type register JSON as ApiResponse<RegisterPending>. It does not sign the user in.
+- After register, send the user to /register/check-email. /verify-email reads ?token=
+  and calls GET /api/auth/verify-email, then links to /login.
+- Login 403 with code EMAIL_NOT_VERIFIED means the password was correct and the
+  email is still unverified. Offer POST /api/auth/resend-verification.
 - Type GET /me JSON as ApiResponse<AuthUser>.
 - Store accessToken in memory (or your auth store). Send it as
   Authorization: Bearer on protected calls.

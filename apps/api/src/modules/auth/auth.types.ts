@@ -17,6 +17,7 @@ export function toAuthUser(user: User): AuthUser {
         name: user.name,
         email: user.email,
         role: user.role,
+        emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
         createdAt: user.createdAt.toISOString(),
     };
 }
