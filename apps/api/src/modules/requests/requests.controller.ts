@@ -10,6 +10,22 @@ import {
 } from "./requests.service.js";
 import { AuthContext } from "../auth/auth.types.js";
 
+function respondWithRequestError(
+    error: unknown,
+    res: Parameters<RequestHandler>[1],
+    next: Parameters<RequestHandler>[2],
+) {
+    if (error instanceof RequestError) {
+        res.status(error.statusCode).json({
+            success: false,
+            message: error.message,
+        });
+        return;
+    }
+
+    next(error);
+}
+
 export const createBuyerRequest: RequestHandler = async (
     req,
     res,
@@ -44,15 +60,7 @@ export const createBuyerRequest: RequestHandler = async (
             data: result,
         });
     } catch (error) {
-        if (error instanceof RequestError) {
-            res.status(error.statusCode).json({
-                success: false,
-                message: error.message,
-            });
-            return;
-        }
-
-        next(error);
+        respondWithRequestError(error, res, next);
     }
 };
 
@@ -117,7 +125,7 @@ export const acceptRequest: RequestHandler = async (
             data: result,
         });
     } catch (error) {
-        next(error);
+        respondWithRequestError(error, res, next);
     }
 };
 
@@ -142,7 +150,7 @@ export const declineRequest: RequestHandler = async (
             data: result,
         });
     } catch (error) {
-        next(error);
+        respondWithRequestError(error, res, next);
     }
 };
 
@@ -167,6 +175,6 @@ export const cancelRequest: RequestHandler = async (
             data: result,
         });
     } catch (error) {
-        next(error);
+        respondWithRequestError(error, res, next);
     }
 };

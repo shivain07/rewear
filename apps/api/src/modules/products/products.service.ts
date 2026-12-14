@@ -91,7 +91,7 @@ export async function createProduct(
 }
 
 
-const getImagesForProducts = async (
+export const getImagesForProducts = async (
     productIds: string[],
 ) => {
     if (productIds.length === 0) {

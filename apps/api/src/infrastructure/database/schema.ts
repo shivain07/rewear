@@ -68,7 +68,13 @@ export const users = pgTable(
 
         email: varchar("email", { length: 255 }).notNull(),
 
-        passwordHash: text("password_hash").notNull(),
+        passwordHash: text("password_hash"),
+
+        emailVerifiedAt: timestamp("email_verified_at", {
+            withTimezone: true,
+        }),
+
+        googleSub: varchar("google_sub", { length: 255 }),
 
         role: userRoleEnum("role").notNull().default("buyer"),
 
@@ -82,6 +88,57 @@ export const users = pgTable(
     },
     (table) => [
         uniqueIndex("users_email_unique").on(table.email),
+        uniqueIndex("users_google_sub_unique").on(table.googleSub),
+    ],
+);
+
+export const emailVerificationTokens = pgTable(
+    "email_verification_tokens",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
+
+        tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+
+        expiresAt: timestamp("expires_at", {
+            withTimezone: true,
+        }).notNull(),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true,
+        }).notNull().defaultNow(),
+    },
+    (table) => [
+        uniqueIndex("email_verification_tokens_token_hash_unique").on(
+            table.tokenHash,
+        ),
+        index("email_verification_tokens_user_id_idx").on(table.userId),
+    ],
+);
+
+export const emailVerificationSendLog = pgTable(
+    "email_verification_send_log",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
+
+        sentAt: timestamp("sent_at", {
+            withTimezone: true,
+        })
+            .notNull()
+            .defaultNow(),
+    },
+    (table) => [
+        index("email_verification_send_log_user_id_sent_at_idx").on(
+            table.userId,
+            table.sentAt,
+        ),
     ],
 );
 
@@ -245,6 +302,34 @@ export const productImages = pgTable(
         uniqueIndex("product_images_imagekit_file_id_unique").on(
             table.imageKitFileId,
         ),
+    ],
+);
+
+export const productFavourites = pgTable(
+    "product_favourites",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
+
+        productId: uuid("product_id")
+            .notNull()
+            .references(() => products.id, { onDelete: "cascade" }),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true,
+        })
+            .notNull()
+            .defaultNow(),
+    },
+    (table) => [
+        uniqueIndex("product_favourites_user_product_unique").on(
+            table.userId,
+            table.productId,
+        ),
+        index("product_favourites_user_id_idx").on(table.userId),
     ],
 );
 

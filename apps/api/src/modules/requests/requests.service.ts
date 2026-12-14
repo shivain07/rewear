@@ -141,24 +141,37 @@ export const createRequest = async (
             };
         });
     } catch (error) {
-        // if (
-        //     error &&
-        //     typeof error === "object" &&
-        //     "code" in error &&
-        //     error.code === "23505"
-        // ) {
-        //     throw new RequestError(
-        //         "You already have an active request for this product",
-        //         409,
-        //     );
-        // }
-        throw new RequestError(
-            "You already have an active request for this product",
-            409,
-        );
+        if (error instanceof RequestError) {
+            throw error;
+        }
 
+        if (isUniqueViolation(error)) {
+            throw new RequestError(
+                "You already have an active request for this product",
+                409,
+            );
+        }
+
+        throw error;
     }
 };
+
+function isUniqueViolation(error: unknown) {
+    const seen = new Set<unknown>();
+    let current: unknown = error;
+
+    while (current && typeof current === "object" && !seen.has(current)) {
+        seen.add(current);
+
+        if ("code" in current && current.code === "23505") {
+            return true;
+        }
+
+        current = "cause" in current ? current.cause : undefined;
+    }
+
+    return false;
+}
 
 export const getReceivedRequests = async (sellerId: string) => {
     return db

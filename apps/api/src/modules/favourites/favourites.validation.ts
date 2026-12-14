@@ -1,0 +1,1 @@
+export { favouriteProductIdParamSchema } from "@rewear/shared/favourites";

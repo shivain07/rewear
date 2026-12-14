@@ -16,10 +16,14 @@ import { AuthContext } from "../auth/auth.types.js";
 
 const handleInventoryError = (
     error: unknown,
+    res: Parameters<RequestHandler>[1],
     next: Parameters<RequestHandler>[2],
 ) => {
     if (error instanceof SellerInventoryError) {
-        next(error);
+        res.status(error.statusCode).json({
+            success: false,
+            message: error.message,
+        });
         return;
     }
 
@@ -42,7 +46,7 @@ export const getMyDashboard: RequestHandler = async (
             data: dashboard,
         });
     } catch (error) {
-        handleInventoryError(error, next);
+        handleInventoryError(error, res, next);
     }
 };
 
@@ -70,7 +74,7 @@ export const getMyProducts: RequestHandler = async (
             pagination: result.pagination,
         });
     } catch (error) {
-        handleInventoryError(error, next);
+        handleInventoryError(error, res, next);
     }
 };
 
@@ -107,6 +111,6 @@ export const updateMyProductStock: RequestHandler = async (
             data: product,
         });
     } catch (error) {
-        handleInventoryError(error, next);
+        handleInventoryError(error, res, next);
     }
 };
