@@ -21,7 +21,11 @@ export function FavouriteButton({
             aria-pressed={pressed}
             aria-label={label}
             disabled={disabled}
-            onClick={() => onPressedChange?.(!pressed)}
+            onClick={(event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                onPressedChange?.(!pressed);
+            }}
             className="control-square inline-flex items-center justify-center border border-border bg-background/90 text-foreground disabled:opacity-60"
         >
             <Heart className={cn("control-icon", pressed && "fill-current text-primary")} />

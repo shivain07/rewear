@@ -1,15 +1,15 @@
-import { EmptyState } from "@/components/shared/empty-state";
 import { PageSection } from "@/components/layout/page-section";
 import { RequireSession } from "@/features/auth/components/require-session";
+import { FavouritesListing } from "@/features/favourites/components/favourites-listing";
 
 export default function FavouritesPage() {
     return (
         <RequireSession>
-            <PageSection title="Favourites">
-                <EmptyState
-                    title="Favourites are not available yet"
-                    description="Saved listings will live here once the catalogue can store them."
-                />
+            <PageSection
+                title="Favourites"
+                description="Listings you have saved for later."
+            >
+                <FavouritesListing />
             </PageSection>
         </RequireSession>
     );

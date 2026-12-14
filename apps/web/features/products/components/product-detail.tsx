@@ -8,6 +8,7 @@ import { PriceDisplay } from "@/components/shared/price-display";
 import { ProductGallery } from "@/components/shared/product-gallery";
 import { SellerInfo } from "@/components/shared/seller-info";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProductFavouriteControl } from "@/features/favourites/components/product-favourite-control";
 import { StartConversation } from "@/features/products/components/start-conversation";
 import { useProduct } from "@/features/products/hooks/use-product";
 import { conditionLabels, listingTypeLabels } from "@/features/products/labels";
@@ -90,7 +91,10 @@ export function ProductDetail({ productId }: { productId: string }) {
                             {listingTypeLabels[product.listingType]}
                         </p>
                     ) : null}
-                    <h1 className="type-title">{product.title}</h1>
+                    <div className="flex items-start justify-between gap-3">
+                        <h1 className="type-title">{product.title}</h1>
+                        <ProductFavouriteControl productId={product.id} />
+                    </div>
                     <PriceDisplay amount={product.price} />
                     {product.description ? (
                         <p className="type-body max-w-xl whitespace-pre-wrap text-muted-foreground">

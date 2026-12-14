@@ -5,3 +5,4 @@ export * from "./sellers.js";
 export * from "./requests.js";
 export * from "./conversations.js";
 export * from "./images.js";
+export * from "./favourites.js";

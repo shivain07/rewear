@@ -1,7 +1,7 @@
 import type { Product } from "@rewear/shared";
 import Link from "next/link";
 
-import { FavouriteButton } from "@/components/shared/favourite-button";
+import { ProductFavouriteControl } from "@/features/favourites/components/product-favourite-control";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { ProductImage } from "@/components/shared/product-image";
 import { conditionLabels, listingTypeLabels } from "@/features/products/labels";
@@ -24,7 +24,7 @@ export function ProductCard({ product }: { product: Product }) {
                 alt={image?.altText ?? product.title}
             />
             <div className="absolute top-2 right-2 z-10">
-                <FavouriteButton disabled label="Favourites are not available yet" />
+                <ProductFavouriteControl productId={product.id} />
             </div>
             <div className="grid gap-1">
                 <div className="flex items-start justify-between gap-2">

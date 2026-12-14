@@ -13,6 +13,7 @@ import authRouter from "./modules/auth/auth.routes.js";
 import sellersRouter from "./modules/sellers/sellers.routes.js";
 import requestsRouter from "./modules/requests/requests.routes.js";
 import conversationRoutes from "./modules/conversations/conversations.routes.js";
+import favouritesRouter from "./modules/favourites/favourites.routes.js";
 
 app.use(
     cors({
@@ -39,6 +40,7 @@ app.use("/api/products", productsRouter);
 app.use("/api/sellers", sellersRouter);
 app.use("/api/requests", requestsRouter);
 app.use("/api/conversations", conversationRoutes);
+app.use("/api/favourites", favouritesRouter);
 
 
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {

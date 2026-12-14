@@ -343,6 +343,7 @@ After authentication, continue in this order.
 - [x] Start a conversation. The button posts `POST /api/requests` with the listing's matching type (`purchase` for sale, `rent` for rent) and the buyer's message. That request creates the conversation. Success opens `/messages/[conversationId]`.
 - [x] Product filters and search. Search, category, size, condition, listing type, min/max price, and sort are applied through the URL and `browseProductsSchema`.
 - [x] Loading, empty and error states.
+- [x] Favourites. `product_favourites` table; `GET /api/favourites`, `GET /api/favourites/ids`, `PUT /api/favourites/:productId`, `DELETE /api/favourites/:productId`. Hearts on cards and product detail; saved listings on `/favourites` (requires sign-in).
 
 ### Milestone 3 — Buyer requests
 
@@ -487,7 +488,7 @@ We are currently at:
 
 Visual styling is driven by the `:root` theme in `apps/web/app/globals.css`. Control height, type, radius, and page widths live there. Buttons and inputs use the shared `control` size, so a new theme is a change to that block.
 
-Next step: buyer sent requests page. Product detail, the conversation CTA, inbox, and the seller workspace on `/sell` are in place, including listing photos (post-create and per-listing manage on `/sell`). Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
+Next step: buyer sent requests page polish, if anything remains beyond `/requests`. Product detail, favourites, the conversation CTA, inbox, and the seller workspace on `/sell` are in place, including listing photos (post-create and per-listing manage on `/sell`). Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
 
 The marketplace shell lives under `app/(marketplace)`. Login and registration use `app/(auth)` and do not show the marketplace header or bottom navigation. Access tokens stay in the Zustand auth store. Refresh uses `POST /api/auth/refresh` with the HTTP-only cookie, through an Axios client that has no interceptors, so a failed refresh cannot retry itself. Category links filter with the exact strings `Clothes` and `Shoes`.
 

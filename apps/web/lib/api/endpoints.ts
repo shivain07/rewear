@@ -64,6 +64,13 @@ export const requestApi = {
         `/api/requests/${encodeURIComponent(id)}/cancel`,
 } as const;
 
+export const favouriteApi = {
+    list: "/api/favourites",
+    ids: "/api/favourites/ids",
+    byProductId: (id: string) =>
+        `/api/favourites/${encodeURIComponent(id)}`,
+} as const;
+
 export const conversationApi = {
     list: "/api/conversations",
     messages: (id: string) =>

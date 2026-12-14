@@ -305,6 +305,34 @@ export const productImages = pgTable(
     ],
 );
 
+export const productFavourites = pgTable(
+    "product_favourites",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
+
+        productId: uuid("product_id")
+            .notNull()
+            .references(() => products.id, { onDelete: "cascade" }),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true,
+        })
+            .notNull()
+            .defaultNow(),
+    },
+    (table) => [
+        uniqueIndex("product_favourites_user_product_unique").on(
+            table.userId,
+            table.productId,
+        ),
+        index("product_favourites_user_id_idx").on(table.userId),
+    ],
+);
+
 export const requests = pgTable(
     "requests",
     {
