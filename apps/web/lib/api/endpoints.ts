@@ -13,10 +13,16 @@ export const appRoutes = {
     messages: "/messages",
     profile: "/profile",
     sell: "/sell",
+    sellListings: "/sell/listings",
+    sellRequests: "/sell/requests",
+    sellProfile: "/sell/profile",
+    sellNew: "/sell/new",
     category: (slug: string) => `/category/${encodeURIComponent(slug)}`,
     product: (id: string) => `/product/${encodeURIComponent(id)}`,
     conversation: (id: string) => `/messages/${encodeURIComponent(id)}`,
     requests: "/requests",
+    privacy: "/privacy",
+    terms: "/terms",
 } as const;
 
 export const authApi = {

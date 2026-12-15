@@ -13,19 +13,36 @@ import { ProductListingSkeleton } from "@/features/products/components/product-l
 import { useProducts } from "@/features/products/hooks/use-products";
 import { getApiErrorMessage } from "@/lib/api/error-message";
 
+function resultSummary(count: number, hasMore: boolean) {
+    if (count === 0) {
+        return "No items";
+    }
+
+    const noun = count === 1 ? "item" : "items";
+    return hasMore ? `${count}+ ${noun}` : `${count} ${noun}`;
+}
+
 export function ProductListing() {
     const searchParams = useSearchParams();
     const parsed = filtersFromSearchParams(searchParams);
     const filters = parsed.success ? parsed.data : null;
+    const applied = filters ?? browseProductsSchema.parse({});
     const productsQuery = useProducts(filters);
     const products = productsQuery.data?.pages.flatMap((page) => page.data) ?? [];
     const hasFilters = searchParams.size > 0;
+    const title = applied.q
+        ? `Results for “${applied.q}”`
+        : applied.category || "Listings";
+    const summary = productsQuery.isLoading
+        ? "Loading items"
+        : productsQuery.isSuccess
+          ? resultSummary(products.length, Boolean(productsQuery.hasNextPage))
+          : undefined;
 
     return (
-        <div>
-            <ProductFilters applied={filters ?? browseProductsSchema.parse({})} />
+        <ProductFilters applied={applied} title={title} summary={summary}>
             {!parsed.success ? (
-                <p role="alert" className="type-body mb-8 text-destructive">
+                <p role="alert" className="mb-4 text-sm text-destructive">
                     These filters are not valid.
                 </p>
             ) : null}
@@ -65,6 +82,6 @@ export function ProductListing() {
                     </Button>
                 </div>
             ) : null}
-        </div>
+        </ProductFilters>
     );
 }

@@ -75,7 +75,7 @@ export function SellerProfileForm({ profile }: { profile?: SellerProfile }) {
                         : null
                 }
             />
-            <Button type="submit" className="w-fit" disabled={save.isPending}>
+            <Button type="submit" className="w-full sm:w-fit" disabled={save.isPending}>
                 {save.isPending ? "Saving…" : profile ? "Save profile" : "Create shop profile"}
             </Button>
         </form>

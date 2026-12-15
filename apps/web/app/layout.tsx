@@ -1,9 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Geist } from "next/font/google";
 import { Providers } from "@/components/providers/providers";
+import { brandAssets, brandColors, brandMeta } from "@/lib/brand/assets";
+import { siteLegal } from "@/lib/legal/site";
 import { cn } from "@/lib/utils";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? siteLegal.siteUrl;
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -17,8 +21,38 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "ReWear",
-  description: "Discover clothing and connect with sellers.",
+  metadataBase: new URL(siteUrl),
+  title: brandMeta.name,
+  description: brandMeta.description,
+  appleWebApp: {
+    capable: true,
+    title: brandMeta.name,
+  },
+  icons: {
+    icon: [
+      { url: brandAssets.faviconSvg, type: "image/svg+xml" },
+      { url: brandAssets.appleTouchIcon, sizes: "180x180", type: "image/png" },
+    ],
+    apple: brandAssets.appleTouchIcon,
+  },
+  openGraph: {
+    title: brandMeta.name,
+    description: brandMeta.description,
+    url: siteUrl,
+    siteName: brandMeta.name,
+    images: [{ url: brandAssets.ogImage, width: 1200, height: 630, alt: brandMeta.name }],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: brandMeta.name,
+    description: brandMeta.description,
+    images: [brandAssets.ogImage],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: brandColors.green,
 };
 
 export default function RootLayout({

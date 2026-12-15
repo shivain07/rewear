@@ -35,38 +35,39 @@
  * Buttons, inputs, type, radius, and page widths read these variables.
  */
 :root {
-    --radius: 0.75rem;
+    --radius: 0.625rem;
     --control-height: 2.5rem;
     --control-padding-x: 1rem;
     --control-font-size: 0.875rem;
     --control-icon: 1rem;
-    --text-title: 1.875rem;
-    --text-panel-title: 1.5rem;
-    --header-height: 4rem;
+    --text-title: 1.625rem;
+    --text-panel-title: 1.25rem;
+    --header-height: 3.5rem;
     --mobile-nav-height: 4rem;
-    --page-width: 72rem;
+    --page-width: 87.5rem;
     --auth-width: 24rem;
-    --space-page: 2.5rem;
-    --space-panel: 1.5rem;
+    --space-page: 2rem;
+    --space-panel: 1.25rem;
 
-    --background: oklch(0.985 0.002 95);
-    --foreground: oklch(0.22 0.006 285);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.22 0.006 285);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.22 0.006 285);
-    --primary: oklch(0.46 0.08 155);
-    --primary-foreground: oklch(0.985 0.002 95);
-    --secondary: oklch(0.96 0.003 95);
-    --secondary-foreground: oklch(0.24 0.008 285);
-    --muted: oklch(0.96 0.003 95);
-    --muted-foreground: oklch(0.5 0.012 285);
-    --accent: oklch(0.96 0.003 95);
-    --accent-foreground: oklch(0.24 0.008 285);
-    --destructive: oklch(0.55 0.2 25);
-    --border: oklch(0.91 0.004 95);
-    --input: oklch(0.91 0.004 95);
-    --ring: oklch(0.55 0.08 155);
+    --background: #f8f8f5;
+    --foreground: #20231f;
+    --card: #ffffff;
+    --card-foreground: #20231f;
+    --popover: #ffffff;
+    --popover-foreground: #20231f;
+    --primary: #6b7568;
+    --primary-foreground: #ffffff;
+    --secondary: #f3f3ef;
+    --secondary-foreground: #20231f;
+    --muted: #f3f3ef;
+    --muted-foreground: #73776f;
+    --accent: #f3f3ef;
+    --accent-foreground: #20231f;
+    --destructive: #a33b32;
+    --border: #e8eae4;
+    --input: #e8eae4;
+    --ring: #6b7568;
+    --image-well: #f4f4f1;
 }
 
 @utility control {
@@ -133,4 +134,50 @@
 body {
     background: var(--background);
     color: var(--foreground);
+}
+
+/* Google paints its own 4px corners. Match the email field radius. */
+.auth-google [role="button"] {
+    border-radius: var(--radius) !important;
+}
+
+.legal-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--foreground);
+}
+
+.legal-prose h2 {
+    margin-top: 1.5rem;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.legal-prose h2:first-child {
+    margin-top: 0;
+}
+
+.legal-prose p,
+.legal-prose li {
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+}
+
+.legal-prose ul {
+    margin-top: 0.25rem;
+    padding-left: 1.25rem;
+    list-style-type: disc;
+}
+
+.legal-prose ul li + li {
+    margin-top: 0.25rem;
+}
+
+.legal-prose a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }

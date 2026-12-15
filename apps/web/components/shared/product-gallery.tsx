@@ -37,7 +37,7 @@ export function ProductGallery({
                                     current && "ring-2 ring-ring",
                                 )}
                             >
-                                <ProductImage src={image.src} alt="" />
+                                <ProductImage src={image.src} alt="" className="aspect-square" />
                             </button>
                         );
                     })}

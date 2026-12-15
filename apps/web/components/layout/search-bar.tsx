@@ -1,11 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { appRoutes } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
+
+const keptFilterKeys = [
+    "category",
+    "size",
+    "condition",
+    "listingType",
+    "minPrice",
+    "maxPrice",
+    "sort",
+] as const;
 
 export function SearchBar({
     id,
@@ -19,16 +29,32 @@ export function SearchBar({
     onSubmitted?: () => void;
 }) {
     const router = useRouter();
-    const [query, setQuery] = useState("");
+    const searchParams = useSearchParams();
+    const urlQuery = searchParams.get("q") ?? "";
+    const [query, setQuery] = useState(urlQuery);
+
+    useEffect(() => {
+        setQuery(urlQuery);
+    }, [urlQuery]);
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const value = query.trim();
-        const href = value
-            ? `${appRoutes.search}?q=${encodeURIComponent(value)}`
-            : appRoutes.search;
+        const next = new URLSearchParams();
 
-        router.push(href);
+        for (const key of keptFilterKeys) {
+            const current = searchParams.get(key);
+            if (current) {
+                next.set(key, current);
+            }
+        }
+
+        if (value) {
+            next.set("q", value);
+        }
+
+        const queryString = next.toString();
+        router.push(queryString ? `${appRoutes.search}?${queryString}` : appRoutes.search);
         onSubmitted?.();
     }
 

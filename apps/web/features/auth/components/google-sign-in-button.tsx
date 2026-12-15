@@ -38,7 +38,7 @@ export function GoogleSignInButton() {
     }
 
     return (
-        <div ref={containerRef} className="grid w-full min-w-0 gap-3">
+        <div ref={containerRef} className="auth-google grid w-full min-w-0 gap-3">
             <GoogleLogin
                 key={width}
                 text="continue_with"

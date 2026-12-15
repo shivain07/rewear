@@ -8,11 +8,13 @@ export function FavouriteButton({
     pressed = false,
     disabled = false,
     label = "Save",
+    tone = "default",
     onPressedChange,
 }: {
     pressed?: boolean;
     disabled?: boolean;
     label?: string;
+    tone?: "default" | "overlay";
     onPressedChange?: (pressed: boolean) => void;
 }) {
     return (
@@ -26,9 +28,14 @@ export function FavouriteButton({
                 event.preventDefault();
                 onPressedChange?.(!pressed);
             }}
-            className="control-square inline-flex items-center justify-center border border-border bg-background/90 text-foreground disabled:opacity-60"
+            className={cn(
+                "inline-flex items-center justify-center border border-border text-foreground disabled:opacity-60",
+                tone === "overlay"
+                    ? "size-9 rounded-full bg-white"
+                    : "control-square bg-background/90",
+            )}
         >
-            <Heart className={cn("control-icon", pressed && "fill-current text-primary")} />
+            <Heart className={cn("size-4", pressed && "fill-current")} />
         </button>
     );
 }

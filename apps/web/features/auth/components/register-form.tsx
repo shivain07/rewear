@@ -9,6 +9,7 @@ import { FormAlert } from "@/components/shared/form-alert";
 import { TextField } from "@/components/shared/text-field";
 import { AuthDivider } from "@/features/auth/components/auth-divider";
 import { AuthSwitch } from "@/features/auth/components/auth-switch";
+import { AuthLegalNotice } from "@/features/auth/components/auth-legal-notice";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { useRegister } from "@/features/auth/hooks/use-register";
 import { appRoutes } from "@/lib/api/endpoints";
@@ -31,6 +32,7 @@ export function RegisterForm() {
 
     return (
         <div className="grid min-w-0 gap-4">
+            <AuthLegalNotice />
             <GoogleSignInButton />
             <AuthDivider />
             <form

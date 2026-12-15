@@ -1,6 +1,6 @@
 # ReWear — Development Progress
 
-Last updated: 14 December 2026 (email verification and Google sign-in)
+Last updated: 15 December 2026 (seller workspace layout)
 
 ## 1. Current Project Status
 
@@ -319,6 +319,7 @@ Then implement:
 - [x] TanStack Query authentication mutations. Login and Google sign-in call `setAuth` through `useEstablishSession`. Registration does not start a session.
 - [x] Email verification. `POST /api/auth/register` stores an unverified user and emails a link through Resend (`RESEND_API_KEY`, `EMAIL_FROM`, link host `WEB_ORIGIN`). The link opens `/verify-email`, which calls `GET /api/auth/verify-email`. Success sends the user to `/login`. Unverified logins return 403 `EMAIL_NOT_VERIFIED`. Disposable domains are rejected with mailchecker. Existing users are backfilled as already verified. Verification sends are capped at 3 per account per hour (`VERIFY_EMAIL_MAX_PER_HOUR`, default 3) plus a 60s cooldown between sends; extra register/resend attempts get the same success response without sending mail.
 - [x] Google sign-in. `POST /api/auth/google` verifies a Google ID token (`GOOGLE_CLIENT_ID`). The web app shows **Continue with Google** when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. A matching email links onto the existing account. Google-only accounts have no password.
+- [x] Public **Privacy Policy** (`/privacy`) and **Terms of Service** (`/terms`). Footer and auth screens link to both; login/register show an acceptance notice. Legal copy defaults live in `apps/web/lib/legal/site.ts` (override with `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LEGAL_ENTITY_NAME`).
 - [x] Zustand authentication integration.
 - [x] Access token refresh.
 - [x] Session restoration. On load, `useRestoreSession` calls `POST /api/auth/refresh` once. The store starts as `sessionStatus: "pending"` so the header does not flash logged-out. Success calls `setAuth`. A failed refresh only calls `clearAuth` while the status is still `pending`, so a login that finishes during that request is kept. The header shows the user name when authenticated.
@@ -338,7 +339,8 @@ After authentication, continue in this order.
 - [x] Product listing page. Search (`/search`) loads `GET /api/products` with TanStack Query infinite pagination. The response is `{ success, data: Product[], pagination: { limit, hasMore, nextCursor } }`.
 - [x] Public landing page at `/` with a hero, how-it-works, and buyer/seller sections. Login and registration still land on `/home`.
 - [x] Signed-in home at `/home`. Shows the account email, role, and join date, plus the first page of newest listings (`limit` 6). Anonymous visits redirect to `/login` after session restore.
-- [x] Product cards. Show image, title, price, stock, category, size, condition, and listing type.
+- [x] Product cards. Show image, title, price, size, condition, and a sale/rent badge. Photos sit in a fixed 4:5 frame with the whole item visible. Hover lifts the photo slightly. Listings with more than one image show previous/next arrows on hover. Location is not on the product list payload, so cards do not show it.
+- [x] Search page layout. Wider page, four columns from 1280px, three from 768px, two on phones. Desktop filters sit in a sidebar. Smaller screens use a Filter button and bottom sheet. The same URL filters still apply.
 - [x] Product detail page. `/product/[id]` loads `GET /api/products/:id`. Cards on `/search` and `/home` link there. The gallery uses `detailUrl` and can switch photos.
 - [x] Start a conversation. The button posts `POST /api/requests` with the listing's matching type (`purchase` for sale, `rent` for rent) and the buyer's message. That request creates the conversation. Success opens `/messages/[conversationId]`.
 - [x] Product filters and search. Search, category, size, condition, listing type, min/max price, and sort are applied through the URL and `browseProductsSchema`.
@@ -359,6 +361,7 @@ After authentication, continue in this order.
 - [x] Request details. Title, price, type, and status. Open conversation when the inbox row is loaded.
 - [x] Accept/decline actions. `PATCH /api/requests/:id/accept` and `PATCH /api/requests/:id/decline`.
 - [x] Seller product management. Shop profile, create listing (`POST /api/products`), edit listing (`PATCH /api/products/:id`), stock (`PATCH /api/sellers/me/products/:id/stock`), archive (`DELETE /api/products/:id`), and ImageKit photos (upload-auth, attach, delete).
+- [x] Seller workspace layout. `/sell` is the overview. Listings, buyer requests, and shop profile are `/sell/listings`, `/sell/requests`, and `/sell/profile`. New listings are created at `/sell/new`. Same APIs and mutations as before. Browser pass of those flows is still a manual check.
 - [x] Request status updates.
 
 ### Milestone 5 — Inbox and messaging
@@ -488,7 +491,7 @@ We are currently at:
 
 Visual styling is driven by the `:root` theme in `apps/web/app/globals.css`. Control height, type, radius, and page widths live there. Buttons and inputs use the shared `control` size, so a new theme is a change to that block.
 
-Next step: buyer sent requests page polish, if anything remains beyond `/requests`. Product detail, favourites, the conversation CTA, inbox, and the seller workspace on `/sell` are in place, including listing photos (post-create and per-listing manage on `/sell`). Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
+Next step: buyer sent requests page polish, if anything remains beyond `/requests`. Product detail, favourites, the conversation CTA, inbox, and the seller workspace are in place, including listing photos (post-create on `/sell/new` and per-listing manage on `/sell/listings`). `/sell` is the overview; listings, requests, and shop profile are separate routes under `/sell`. Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
 
 The marketplace shell lives under `app/(marketplace)`. Login and registration use `app/(auth)` and do not show the marketplace header or bottom navigation. Access tokens stay in the Zustand auth store. Refresh uses `POST /api/auth/refresh` with the HTTP-only cookie, through an Axios client that has no interceptors, so a failed refresh cannot retry itself. Category links filter with the exact strings `Clothes` and `Shoes`.
 
