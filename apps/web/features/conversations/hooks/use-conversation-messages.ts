@@ -1,8 +1,12 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { listMessages } from "@/features/conversations/api/conversations";
+import { useAuthStore } from "@/stores/auth.store";
 
 export function useConversationMessages(conversationId: string) {
+    const sessionStatus = useAuthStore((state) => state.sessionStatus);
+    const isAuthenticated = sessionStatus === "authenticated";
+
     return useInfiniteQuery({
         queryKey: ["conversations", conversationId, "messages"],
         queryFn: ({ pageParam }) =>
@@ -13,6 +17,7 @@ export function useConversationMessages(conversationId: string) {
         initialPageParam: undefined as string | undefined,
         getNextPageParam: (lastPage) =>
             lastPage.data.hasMore ? (lastPage.data.nextCursor ?? undefined) : undefined,
-        refetchInterval: 1000*12, // 12 seconds
+        enabled: isAuthenticated,
+        refetchInterval: isAuthenticated ? 12_000 : false,
     });
 }

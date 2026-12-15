@@ -72,8 +72,19 @@ api.interceptors.response.use(
             return Promise.reject(error);
         }
 
+        const authState = useAuthStore.getState();
+        const tokenAtFailure = authState.accessToken;
+
+        if (authState.sessionStatus === "anonymous") {
+            return Promise.reject(error);
+        }
+
+        // Startup restore already refreshes; unauthenticated requests should not retry refresh.
+        if (!tokenAtFailure && authState.sessionStatus === "pending") {
+            return Promise.reject(error);
+        }
+
         original._retry = true;
-        const tokenAtFailure = useAuthStore.getState().accessToken;
 
         try {
             const { refreshSession } = await import("@/features/auth/api/auth");

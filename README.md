@@ -1,159 +1,280 @@
-# Turborepo starter
+# ReWear
 
-This Turborepo starter is maintained by the Turborepo core team.
+**Discover pre-loved fashion. Connect with sellers. Arrange purchase or rent on your terms.**
 
-## Using this example
+ReWear is a clothing marketplace that helps buyers and sellers find each other, send purchase or rent requests, and chat in one place. The platform focuses on **discovery and connection**—not checkout or fulfilment. Payments, shipping, and handoff happen directly between users.
 
-Run the following command:
+| | |
+|---|---|
+| **Status** | Active MVP development |
+| **Stack** | Next.js · Express · PostgreSQL · Turborepo |
+| **Site** | [letsrewear.shop](https://letsrewear.shop) |
 
-```sh
-npx create-turbo@latest
+---
+
+## Table of contents
+
+- [What ReWear is](#what-rewear-is)
+- [What's built today](#whats-built-today)
+- [What's intentionally out of scope (MVP)](#whats-intentionally-out-of-scope-mvp)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Roadmap](#roadmap)
+- [Project docs](#project-docs)
+
+---
+
+## What ReWear is
+
+### For buyers
+
+- Browse and search listings (sale or rent) with filters and infinite scroll
+- View product details, save favourites, and message sellers
+- Start a conversation with an initial message via a **purchase** or **rent** request
+- Track request status and chat in the inbox
+
+### For sellers
+
+- Manage a shop profile and listings (photos via ImageKit)
+- Receive buyer requests, accept or decline, and message buyers
+- Update stock and archive listings
+
+### How a deal works
+
+1. Buyer finds a listing and sends a request (creates a conversation).
+2. Seller accepts or declines.
+3. Both parties chat and **arrange payment and exchange outside ReWear**.
+
+---
+
+## What's built today
+
+Features below are implemented in this repository. See [`progress.md`](./progress.md) for the living checklist.
+
+### Authentication and account
+
+- Email/password registration with verification (Resend)
+- Google sign-in (optional, when configured)
+- JWT access tokens, HTTP-only refresh cookies, session restore, logout
+- Public **Privacy Policy** and **Terms of Service** pages
+
+### Marketplace (buyer)
+
+- Public landing page (`/`) and signed-in home (`/home`)
+- Product search (`/search`) with URL-driven filters and cursor pagination
+- Product detail (`/product/[id]`) with image gallery
+- Favourites (`/favourites`)
+- Requests from the product page open the messaging thread
+
+### Seller workspace
+
+- Seller dashboard (`/sell`): received requests, accept/decline
+- Create, edit, stock, and archive listings; ImageKit image upload flow
+
+### Messaging
+
+- Inbox (`/messages`) with unread counts and polling
+- Thread view with message history, send, and read receipts
+
+### Progressive Web App
+
+- Install prompts and service worker registration (production)
+
+### Backend
+
+- Express API with modular routes (auth, products, requests, conversations, favourites)
+- PostgreSQL + Drizzle ORM with migrations under `apps/api/drizzle`
+- Shared API contracts in `@rewear/shared` (Zod + TypeScript)
+
+---
+
+## What's intentionally out of scope (MVP)
+
+ReWear does **not** include:
+
+- Payment gateways or in-app checkout
+- Orders, fulfilment, or automatic stock deduction on purchase
+- Shipping or rental lifecycle automation
+
+Those flows are outside the current MVP unless added explicitly later.
+
+---
+
+## Architecture
+
+```text
+rewearmvp/
+├── apps/
+│   ├── api/          # Express + TypeScript REST API (port 4000)
+│   └── web/          # Next.js App Router UI (port 3000)
+├── packages/
+│   ├── shared/       # @rewear/shared — shared Zod schemas and types
+│   ├── ui/           # Shared UI primitives
+│   ├── eslint-config/
+│   └── typescript-config/
+├── docker-compose.yml
+├── turbo.json
+├── knowledge.md      # Product and engineering conventions
+└── progress.md       # Milestones and completion status
 ```
 
-## What's inside?
+**Frontend (**`apps/web`**):** Next.js App Router, Tailwind CSS, shadcn/ui, TanStack Query, Zustand (auth), Axios, React Hook Form + Zod.
 
-This Turborepo includes the following packages/apps:
+**Backend (**`apps/api`**):** Express, Drizzle ORM, JWT auth, ImageKit, PostgreSQL.
 
-### Apps and Packages
+Monorepo orchestration uses [Turborepo](https://turbo.build/) and [pnpm](https://pnpm.io/) workspaces.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+---
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## Getting started
 
-### Utilities
+### Prerequisites
 
-This Turborepo has some additional tools already setup for you:
+- **Node.js** ≥ 24 (see root `package.json`)
+- **pnpm** 11.x (`packageManager` in root `package.json`)
+- **Docker** (recommended for local PostgreSQL)
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+### 1. Clone and install
 
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+git clone https://github.com/shivain07/rewear
+cd rewearmvp
+pnpm install
 ```
 
-Without global `turbo`, use your package manager:
+### 2. Start PostgreSQL
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+```bash
+docker compose up -d
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Default database (from `docker-compose.yml`):
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+| Setting | Value |
+|---------|--------|
+| User | `rewear` |
+| Password | `rewear_dev_password` |
+| Database | `rewear` |
+| Port | `5432` |
 
-```sh
-turbo build --filter=docs
+Example `DATABASE_URL`:
+
+```text
+postgresql://rewear:rewear_dev_password@localhost:5432/rewear
 ```
 
-Without global `turbo`:
+### 3. Configure environment
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+Create `apps/api/.env` and `apps/web/.env.local` (gitignored). See [Environment variables](#environment-variables).
+
+### 4. Run database migrations
+
+From `apps/api` with `DATABASE_URL` set:
+
+```bash
+cd apps/api
+pnpm exec drizzle-kit migrate
 ```
 
-### Develop
+Optional seed data:
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+pnpm seed
 ```
 
-Without global `turbo`, use your package manager:
+### 5. Run development servers
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+From the repository root:
+
+```bash
+pnpm dev
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+| App | URL |
+|-----|-----|
+| Web | http://localhost:3000 |
+| API | http://localhost:4000 |
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Run a single app:
 
-```sh
-turbo dev --filter=web
+```bash
+pnpm exec turbo dev --filter=@rewear/web
+pnpm exec turbo dev --filter=@rewear/api
 ```
 
-Without global `turbo`:
+### Other scripts
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+```bash
+pnpm build      # Build all apps and packages
+pnpm lint       # Lint
+pnpm typecheck  # Typecheck (where configured)
+pnpm format     # Prettier
 ```
 
-### Remote Caching
+---
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+## Environment variables
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+### API (`apps/api/.env`)
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+| Variable | Purpose |
+|----------|---------|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_ACCESS_SECRET` | Signing secret for access tokens |
+| `JWT_ACCESS_TTL` | Access token lifetime (default `15m`) |
+| `REFRESH_TOKEN_TTL_DAYS` | Refresh cookie lifetime (default `7`) |
+| `WEB_ORIGIN` | Allowed CORS origin (default `http://localhost:3000`) |
+| `PORT` | API port (default `4000`) |
+| `IMAGEKIT_PUBLIC_KEY` / `IMAGEKIT_PRIVATE_KEY` | Listing image uploads |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Verification emails |
+| `GOOGLE_CLIENT_ID` | Google ID token verification |
+| `VERIFY_EMAIL_MAX_PER_HOUR` | Verification send rate limit (default `3`) |
+| `EMAIL_VERIFY_TTL_HOURS` | Verification link TTL (default `24`) |
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+### Web (`apps/web/.env.local`)
 
-```sh
-cd my-turborepo
-turbo login
-```
+| Variable | Purpose |
+|----------|---------|
+| `NEXT_PUBLIC_API_URL` | API base URL (default `http://localhost:4000`) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Enables **Continue with Google** |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for metadata and legal copy |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Legal and footer contact |
+| `NEXT_PUBLIC_LEGAL_ENTITY_NAME` | Legal entity name in policies |
 
-Without global `turbo`, use your package manager:
+Never commit secrets. Do not put private keys in `NEXT_PUBLIC_*` variables.
 
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
+---
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+## Roadmap
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+Near-term goals from project planning:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+| Area | Planned work |
+|------|----------------|
+| **Buyer requests** | Polish sent-requests UX on `/requests` |
+| **Auth and routing** | Consolidate protected-route handling |
+| **Realtime** | Socket.IO for messages and notifications (HTTP polling today) |
+| **UX** | Smarter polling when the tab is hidden; optimistic updates where safe |
+| **Accounts** | One user acting as both buyer and seller without role lock-in |
+| **DX** | Committed `.env.example` templates for API and web |
+| **Quality** | Documented end-to-end buyer → seller → chat verification |
 
-```sh
-turbo link
-```
+Longer term (only when explicitly scoped): payments, orders, and shipping—not part of the current MVP.
 
-Without global `turbo`:
+---
 
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
+## Project docs
 
-## Useful Links
+- [`knowledge.md`](./knowledge.md) — product rules, stack, and API conventions
+- [`progress.md`](./progress.md) — milestone checklists and what to build next
 
-Learn more about the power of Turborepo:
+---
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+## License
+
+No license file is in this repository yet.
+
+---
+
+Built for circular fashion — reduce waste, extend garment life.

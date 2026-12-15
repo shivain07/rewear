@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GetAppLink } from "@/features/pwa/components/get-app-link";
 import { appRoutes } from "@/lib/api/endpoints";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -16,8 +17,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <footer className="border-t border-border">
                 <nav
                     className="page flex flex-wrap justify-center gap-x-4 gap-y-1 py-4"
-                    aria-label="Legal"
+                    aria-label="Footer"
                 >
+                    <GetAppLink />
                     <Link
                         href={appRoutes.privacy}
                         className="type-body text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

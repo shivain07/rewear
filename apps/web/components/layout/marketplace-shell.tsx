@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { InstallHintBanner } from "@/components/pwa/install-hint-banner";
 import { CategoryNavigation } from "@/components/layout/category-navigation";
 import { Footer } from "@/components/layout/footer";
 import { HeaderShortcuts, MobileNavigation } from "@/components/layout/mobile-navigation";
@@ -79,6 +80,7 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
             </header>
             <div className="flex-1">{children}</div>
             <Footer />
+            <InstallHintBanner />
             <MobileNavigation />
         </div>
     );

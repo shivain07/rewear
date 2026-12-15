@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GetAppLink } from "@/features/pwa/components/get-app-link";
 import { appRoutes } from "@/lib/api/endpoints";
 
 export function Footer() {
@@ -13,8 +14,9 @@ export function Footer() {
                 </p>
                 <nav
                     className="flex flex-wrap gap-x-4 gap-y-1"
-                    aria-label="Legal"
+                    aria-label="Footer"
                 >
+                    <GetAppLink />
                     <Link
                         href={appRoutes.privacy}
                         className="type-body text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
