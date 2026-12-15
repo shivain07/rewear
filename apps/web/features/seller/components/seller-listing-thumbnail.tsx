@@ -18,7 +18,7 @@ export function SellerListingThumbnail({ productId }: { productId: string }) {
         <ProductImage
             src={image?.thumbnailUrl ?? image?.imageUrl}
             alt={image?.altText ?? "Listing photo"}
-            className="aspect-square w-20 shrink-0 rounded-(--radius-md)"
+            className="aspect-square size-20 shrink-0 rounded-(--radius-md)"
         />
     );
 }

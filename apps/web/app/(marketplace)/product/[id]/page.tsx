@@ -1,4 +1,7 @@
-import { ProductDetail } from "@/features/products/components/product-detail";
+import {
+    ProductBackButton,
+    ProductDetail,
+} from "@/features/products/components/product-detail";
 
 export default async function ProductPage({
     params,
@@ -8,7 +11,8 @@ export default async function ProductPage({
     const { id } = await params;
 
     return (
-        <section className="page py-(--space-page)">
+        <section className="page py-[1.2rem]">
+            <ProductBackButton />
             <ProductDetail productId={id} />
         </section>
     );

@@ -1,6 +1,6 @@
 # ReWear — Development Progress
 
-Last updated: 15 December 2026 (search page layout and product cards)
+Last updated: 15 December 2026 (seller workspace layout)
 
 ## 1. Current Project Status
 
@@ -361,6 +361,7 @@ After authentication, continue in this order.
 - [x] Request details. Title, price, type, and status. Open conversation when the inbox row is loaded.
 - [x] Accept/decline actions. `PATCH /api/requests/:id/accept` and `PATCH /api/requests/:id/decline`.
 - [x] Seller product management. Shop profile, create listing (`POST /api/products`), edit listing (`PATCH /api/products/:id`), stock (`PATCH /api/sellers/me/products/:id/stock`), archive (`DELETE /api/products/:id`), and ImageKit photos (upload-auth, attach, delete).
+- [x] Seller workspace layout. `/sell` is the overview. Listings, buyer requests, and shop profile are `/sell/listings`, `/sell/requests`, and `/sell/profile`. New listings are created at `/sell/new`. Same APIs and mutations as before. Browser pass of those flows is still a manual check.
 - [x] Request status updates.
 
 ### Milestone 5 — Inbox and messaging
@@ -490,7 +491,7 @@ We are currently at:
 
 Visual styling is driven by the `:root` theme in `apps/web/app/globals.css`. Control height, type, radius, and page widths live there. Buttons and inputs use the shared `control` size, so a new theme is a change to that block.
 
-Next step: buyer sent requests page polish, if anything remains beyond `/requests`. Product detail, favourites, the conversation CTA, inbox, and the seller workspace on `/sell` are in place, including listing photos (post-create and per-listing manage on `/sell`). Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
+Next step: buyer sent requests page polish, if anything remains beyond `/requests`. Product detail, favourites, the conversation CTA, inbox, and the seller workspace are in place, including listing photos (post-create on `/sell/new` and per-listing manage on `/sell/listings`). `/sell` is the overview; listings, requests, and shop profile are separate routes under `/sell`. Protected pages (`/home`, `/favourites`, `/messages`, `/profile`, `/sell`) redirect anonymous visitors to `/login` after session restore.
 
 The marketplace shell lives under `app/(marketplace)`. Login and registration use `app/(auth)` and do not show the marketplace header or bottom navigation. Access tokens stay in the Zustand auth store. Refresh uses `POST /api/auth/refresh` with the HTTP-only cookie, through an Axios client that has no interceptors, so a failed refresh cannot retry itself. Category links filter with the exact strings `Clothes` and `Shoes`.
 

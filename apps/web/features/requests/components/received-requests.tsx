@@ -11,11 +11,24 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useConversations } from "@/features/conversations/hooks/use-conversations";
 import { acceptRequest, declineRequest, listReceivedRequests } from "@/features/requests/api/requests";
 import { requestStatusLabels, requestTypeLabels } from "@/features/requests/labels";
+import type { RequestStatus } from "@rewear/shared/requests";
 import { getApiErrorMessage } from "@/lib/api/error-message";
 import { appRoutes } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
 
-export function ReceivedRequests() {
+function requestBadgeVariant(status: RequestStatus) {
+    if (status === "pending") {
+        return "default" as const;
+    }
+
+    if (status === "accepted") {
+        return "secondary" as const;
+    }
+
+    return "outline" as const;
+}
+
+export function ReceivedRequests({ limit }: { limit?: number } = {}) {
     const queryClient = useQueryClient();
     const requestsQuery = useQuery({
         queryKey: ["requests", "received"],
@@ -32,6 +45,7 @@ export function ReceivedRequests() {
         },
     });
     const requests = requestsQuery.data?.data ?? [];
+    const visibleRequests = typeof limit === "number" ? requests.slice(0, limit) : requests;
 
     if (requestsQuery.isLoading) {
         return <p className="type-body text-muted-foreground">Loading requests…</p>;
@@ -57,18 +71,25 @@ export function ReceivedRequests() {
 
     return (
         <ul className="grid gap-3">
-            {requests.map((item) => {
+            {visibleRequests.map((item) => {
                 const conversation = conversationsQuery.data?.data.find(
                     (entry) => entry.requestId === item.request.id,
                 );
                 const pending = item.request.status === "pending";
                 const busy =
                     updateRequest.isPending && updateRequest.variables?.id === item.request.id;
+                const buyerName = conversation?.otherParticipantName;
 
                 return (
-                    <li key={item.request.id} className="surface grid gap-3 p-(--space-panel)">
+                    <li
+                        key={item.request.id}
+                        className={cn(
+                            "surface grid gap-3 p-4",
+                            pending ? "border-primary/40" : "bg-muted/40",
+                        )}
+                    >
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div className="grid gap-1">
+                            <div className="grid min-w-0 gap-1">
                                 <Link
                                     href={appRoutes.product(item.product.id)}
                                     className="type-body font-medium underline-offset-4 hover:underline"
@@ -76,12 +97,14 @@ export function ReceivedRequests() {
                                     {item.product.title}
                                 </Link>
                                 <p className="type-body text-muted-foreground">
+                                    {buyerName ? `Buyer · ${buyerName}` : "Buyer"}
+                                    {" · "}
                                     {requestTypeLabels[item.request.type]}
                                 </p>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <PriceDisplay amount={item.product.price} />
-                                <Badge variant={pending ? "secondary" : "outline"}>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <PriceDisplay amount={item.product.price} className="text-sm" />
+                                <Badge variant={requestBadgeVariant(item.request.status)}>
                                     {requestStatusLabels[item.request.status]}
                                 </Badge>
                             </div>

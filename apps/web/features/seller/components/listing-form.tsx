@@ -57,7 +57,7 @@ export function ListingForm() {
 
     return (
         <form
-            className="grid gap-4"
+            className="grid gap-6"
             noValidate
             onSubmit={form.handleSubmit((values) => {
                 const parsed = createProductSchema.parse({
@@ -70,80 +70,91 @@ export function ListingForm() {
                 create.mutate(parsed);
             })}
         >
-            <TextField
-                id="listing-title"
-                label="Title"
-                error={form.formState.errors.title?.message}
-                {...form.register("title")}
-            />
-            <TextAreaField
-                id="listing-description"
-                label="Description"
-                error={form.formState.errors.description?.message}
-                {...form.register("description")}
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <section className="grid gap-4">
+                <h2 className="text-sm font-medium">Details</h2>
                 <TextField
-                    id="listing-price"
-                    label="Price (₹)"
-                    type="number"
-                    min={1}
-                    step={1}
-                    error={form.formState.errors.price?.message}
-                    {...form.register("price", { valueAsNumber: true })}
+                    id="listing-title"
+                    label="Title"
+                    error={form.formState.errors.title?.message}
+                    {...form.register("title")}
                 />
-                <TextField
-                    id="listing-stock"
-                    label="Stock"
-                    type="number"
-                    min={0}
-                    step={1}
-                    error={form.formState.errors.stock?.message}
-                    {...form.register("stock", { valueAsNumber: true })}
+                <TextAreaField
+                    id="listing-description"
+                    label="Description"
+                    error={form.formState.errors.description?.message}
+                    {...form.register("description")}
                 />
-                <SelectField
-                    id="listing-category"
-                    label="Category"
-                    error={form.formState.errors.category?.message}
-                    {...form.register("category")}
-                >
-                    {marketplaceCategories.map((category) => (
-                        <option key={category.slug} value={category.query}>
-                            {category.label}
-                        </option>
-                    ))}
-                </SelectField>
-                <TextField
-                    id="listing-size"
-                    label="Size"
-                    error={form.formState.errors.size?.message}
-                    {...form.register("size")}
-                />
-                <SelectField
-                    id="listing-condition"
-                    label="Condition"
-                    error={form.formState.errors.condition?.message}
-                    {...form.register("condition")}
-                >
-                    {productConditionSchema.options.map((condition) => (
-                        <option key={condition} value={condition}>
-                            {conditionLabels[condition]}
-                        </option>
-                    ))}
-                </SelectField>
-                <SelectField
-                    id="listing-type"
-                    label="Listing type"
-                    error={form.formState.errors.listingType?.message}
-                    {...form.register("listingType")}
-                >
-                    {listingTypeSchema.options.map((listingType) => (
-                        <option key={listingType} value={listingType}>
-                            {listingTypeLabels[listingType]}
-                        </option>
-                    ))}
-                </SelectField>
-            </div>
+            </section>
+            <section className="grid gap-4 border-t border-border pt-6">
+                <h2 className="text-sm font-medium">Price and stock</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <TextField
+                        id="listing-price"
+                        label="Price (₹)"
+                        type="number"
+                        min={1}
+                        step={1}
+                        error={form.formState.errors.price?.message}
+                        {...form.register("price", { valueAsNumber: true })}
+                    />
+                    <TextField
+                        id="listing-stock"
+                        label="Stock"
+                        type="number"
+                        min={0}
+                        step={1}
+                        error={form.formState.errors.stock?.message}
+                        {...form.register("stock", { valueAsNumber: true })}
+                    />
+                </div>
+            </section>
+            <section className="grid gap-4 border-t border-border pt-6">
+                <h2 className="text-sm font-medium">Item</h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <SelectField
+                        id="listing-category"
+                        label="Category"
+                        error={form.formState.errors.category?.message}
+                        {...form.register("category")}
+                    >
+                        {marketplaceCategories.map((category) => (
+                            <option key={category.slug} value={category.query}>
+                                {category.label}
+                            </option>
+                        ))}
+                    </SelectField>
+                    <TextField
+                        id="listing-size"
+                        label="Size"
+                        error={form.formState.errors.size?.message}
+                        {...form.register("size")}
+                    />
+                    <SelectField
+                        id="listing-condition"
+                        label="Condition"
+                        error={form.formState.errors.condition?.message}
+                        {...form.register("condition")}
+                    >
+                        {productConditionSchema.options.map((condition) => (
+                            <option key={condition} value={condition}>
+                                {conditionLabels[condition]}
+                            </option>
+                        ))}
+                    </SelectField>
+                    <SelectField
+                        id="listing-type"
+                        label="Listing type"
+                        error={form.formState.errors.listingType?.message}
+                        {...form.register("listingType")}
+                    >
+                        {listingTypeSchema.options.map((listingType) => (
+                            <option key={listingType} value={listingType}>
+                                {listingTypeLabels[listingType]}
+                            </option>
+                        ))}
+                    </SelectField>
+                </div>
+            </section>
             <p className="type-body text-muted-foreground">
                 Photos are added after the listing exists. This step saves the details first.
             </p>
@@ -156,7 +167,7 @@ export function ListingForm() {
                           : null
                 }
             />
-            <Button type="submit" className="w-fit" disabled={create.isPending}>
+            <Button type="submit" className="w-full sm:w-fit" disabled={create.isPending}>
                 {create.isPending ? "Saving…" : "Create listing"}
             </Button>
             {photosFor ? (
