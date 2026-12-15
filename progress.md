@@ -1,6 +1,6 @@
 # ReWear — Development Progress
 
-Last updated: 14 December 2026 (email verification and Google sign-in)
+Last updated: 15 December 2026 (legal pages for publish / Google OAuth)
 
 ## 1. Current Project Status
 
@@ -319,6 +319,7 @@ Then implement:
 - [x] TanStack Query authentication mutations. Login and Google sign-in call `setAuth` through `useEstablishSession`. Registration does not start a session.
 - [x] Email verification. `POST /api/auth/register` stores an unverified user and emails a link through Resend (`RESEND_API_KEY`, `EMAIL_FROM`, link host `WEB_ORIGIN`). The link opens `/verify-email`, which calls `GET /api/auth/verify-email`. Success sends the user to `/login`. Unverified logins return 403 `EMAIL_NOT_VERIFIED`. Disposable domains are rejected with mailchecker. Existing users are backfilled as already verified. Verification sends are capped at 3 per account per hour (`VERIFY_EMAIL_MAX_PER_HOUR`, default 3) plus a 60s cooldown between sends; extra register/resend attempts get the same success response without sending mail.
 - [x] Google sign-in. `POST /api/auth/google` verifies a Google ID token (`GOOGLE_CLIENT_ID`). The web app shows **Continue with Google** when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. A matching email links onto the existing account. Google-only accounts have no password.
+- [x] Public **Privacy Policy** (`/privacy`) and **Terms of Service** (`/terms`). Footer and auth screens link to both; login/register show an acceptance notice. Legal copy defaults live in `apps/web/lib/legal/site.ts` (override with `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LEGAL_ENTITY_NAME`).
 - [x] Zustand authentication integration.
 - [x] Access token refresh.
 - [x] Session restoration. On load, `useRestoreSession` calls `POST /api/auth/refresh` once. The store starts as `sessionStatus: "pending"` so the header does not flash logged-out. Success calls `setAuth`. A failed refresh only calls `clearAuth` while the status is still `pending`, so a login that finishes during that request is kept. The header shows the user name when authenticated.

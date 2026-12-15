@@ -13,6 +13,25 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
             </header>
             <main>{children}</main>
+            <footer className="border-t border-border">
+                <nav
+                    className="page flex flex-wrap justify-center gap-x-4 gap-y-1 py-4"
+                    aria-label="Legal"
+                >
+                    <Link
+                        href={appRoutes.privacy}
+                        className="type-body text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        Privacy Policy
+                    </Link>
+                    <Link
+                        href={appRoutes.terms}
+                        className="type-body text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        Terms of Service
+                    </Link>
+                </nav>
+            </footer>
         </div>
     );
 }

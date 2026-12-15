@@ -17,6 +17,8 @@ export const appRoutes = {
     product: (id: string) => `/product/${encodeURIComponent(id)}`,
     conversation: (id: string) => `/messages/${encodeURIComponent(id)}`,
     requests: "/requests",
+    privacy: "/privacy",
+    terms: "/terms",
 } as const;
 
 export const authApi = {
