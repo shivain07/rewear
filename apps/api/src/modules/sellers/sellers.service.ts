@@ -1,7 +1,8 @@
 
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 
 import { db } from "../../infrastructure/database/client.js";
+import { isUniqueViolation } from "../../infrastructure/database/pg-errors.js";
 
 import {
     users,
@@ -26,6 +27,42 @@ export class SellerError extends Error {
         super(message);
         this.name = "SellerError";
     }
+}
+
+const shopNameTakenMessage = "This shop name is already taken";
+
+async function assertShopNameAvailable(
+    shopName: string,
+    exceptUserId?: string,
+) {
+    const [taken] = await db
+        .select({ userId: sellerProfiles.userId })
+        .from(sellerProfiles)
+        .where(
+            exceptUserId
+                ? and(
+                      eq(sellerProfiles.shopName, shopName),
+                      ne(sellerProfiles.userId, exceptUserId),
+                  )
+                : eq(sellerProfiles.shopName, shopName),
+        )
+        .limit(1);
+
+    if (taken) {
+        throw new SellerError("SHOP_NAME_TAKEN", shopNameTakenMessage);
+    }
+}
+
+function rethrowSellerWriteError(error: unknown): never {
+    if (error instanceof SellerError) {
+        throw error;
+    }
+
+    if (isUniqueViolation(error)) {
+        throw new SellerError("SHOP_NAME_TAKEN", shopNameTakenMessage);
+    }
+
+    throw error;
 }
 
 // --------------------------------------------------
@@ -74,17 +111,23 @@ export async function createSellerProfile(
         );
     }
 
-    const [profile] = await db
-        .insert(sellerProfiles)
-        .values({
-            userId,
-            shopName: input.shopName,
-            bio: input.bio ?? null,
-            location: input.location ?? null,
-        })
-        .returning();
+    await assertShopNameAvailable(input.shopName);
 
-    return profile;
+    try {
+        const [profile] = await db
+            .insert(sellerProfiles)
+            .values({
+                userId,
+                shopName: input.shopName,
+                bio: input.bio ?? null,
+                location: input.location ?? null,
+            })
+            .returning();
+
+        return profile;
+    } catch (error) {
+        rethrowSellerWriteError(error);
+    }
 }
 
 // --------------------------------------------------
@@ -161,14 +204,25 @@ export async function updateSellerProfile(
         );
     }
 
-    const [updatedProfile] = await db
-        .update(sellerProfiles)
-        .set({
-            ...input,
-            updatedAt: new Date(),
-        })
-        .where(eq(sellerProfiles.userId, userId))
-        .returning();
+    if (
+        input.shopName !== undefined &&
+        input.shopName !== existingProfile.shopName
+    ) {
+        await assertShopNameAvailable(input.shopName, userId);
+    }
 
-    return updatedProfile;
+    try {
+        const [updatedProfile] = await db
+            .update(sellerProfiles)
+            .set({
+                ...input,
+                updatedAt: new Date(),
+            })
+            .where(eq(sellerProfiles.userId, userId))
+            .returning();
+
+        return updatedProfile;
+    } catch (error) {
+        rethrowSellerWriteError(error);
+    }
 }

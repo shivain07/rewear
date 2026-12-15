@@ -13,7 +13,7 @@ export function Footer() {
                     Payment stays between you.
                 </p>
                 <nav
-                    className="flex flex-wrap gap-x-4 gap-y-1"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1"
                     aria-label="Footer"
                 >
                     <GetAppLink />

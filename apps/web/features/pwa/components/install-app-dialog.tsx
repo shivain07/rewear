@@ -36,7 +36,9 @@ export function InstallAppDialog({ children }: InstallAppDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger>{children}</DialogTrigger>
+            <DialogTrigger className="type-body m-0 inline cursor-pointer border-0 bg-transparent p-0 text-left font-inherit text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                {children}
+            </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <div className="flex items-center gap-3">

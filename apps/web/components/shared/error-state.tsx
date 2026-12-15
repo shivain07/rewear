@@ -8,12 +8,12 @@ export function ErrorState({
     onRetry?: () => void;
 }) {
     return (
-        <div className="grid gap-3 py-4">
-            <p role="alert" className="type-body text-destructive">
+        <div className="rounded-[10px] border border-border bg-card px-5 py-6">
+            <p role="alert" className="text-sm text-destructive">
                 {message}
             </p>
             {onRetry ? (
-                <div>
+                <div className="pt-4">
                     <Button type="button" variant="outline" onClick={onRetry}>
                         Try again
                     </Button>

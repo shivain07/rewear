@@ -1,6 +1,14 @@
-export function PriceDisplay({ amount }: { amount: number }) {
+import { cn } from "@/lib/utils";
+
+export function PriceDisplay({
+    amount,
+    className,
+}: {
+    amount: number;
+    className?: string;
+}) {
     return (
-        <span className="type-body font-medium">
+        <span className={cn("font-semibold text-foreground tabular-nums", className)}>
             ₹{amount.toLocaleString("en-IN")}
         </span>
     );

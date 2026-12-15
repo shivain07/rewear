@@ -60,7 +60,7 @@ export function MobileNavigation() {
     return (
         <nav
             aria-label="Primary"
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card md:hidden"
         >
             <ul className="grid h-(--mobile-nav-height) grid-cols-5">
                 {items.map((item) => {
@@ -87,7 +87,7 @@ export function MobileNavigation() {
                                 aria-current={current ? "page" : undefined}
                                 aria-label={inboxAriaLabel}
                                 className={cn(
-                                    "flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] text-muted-foreground",
+                                    "flex h-full flex-col items-center justify-center gap-1 text-xs text-muted-foreground",
                                     current && "text-foreground",
                                 )}
                             >

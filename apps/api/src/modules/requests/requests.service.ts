@@ -1,6 +1,7 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 
 import { db } from "../../infrastructure/database/client.js";
+import { isUniqueViolation } from "../../infrastructure/database/pg-errors.js";
 
 import {
     products,
@@ -155,23 +156,6 @@ export const createRequest = async (
         throw error;
     }
 };
-
-function isUniqueViolation(error: unknown) {
-    const seen = new Set<unknown>();
-    let current: unknown = error;
-
-    while (current && typeof current === "object" && !seen.has(current)) {
-        seen.add(current);
-
-        if ("code" in current && current.code === "23505") {
-            return true;
-        }
-
-        current = "cause" in current ? current.cause : undefined;
-    }
-
-    return false;
-}
 
 export const getReceivedRequests = async (sellerId: string) => {
     return db

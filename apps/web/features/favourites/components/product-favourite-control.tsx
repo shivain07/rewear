@@ -8,7 +8,13 @@ import { useToggleFavourite } from "@/features/favourites/hooks/use-toggle-favou
 import { appRoutes } from "@/lib/api/endpoints";
 import { useAuthStore } from "@/stores/auth.store";
 
-export function ProductFavouriteControl({ productId }: { productId: string }) {
+export function ProductFavouriteControl({
+    productId,
+    tone = "default",
+}: {
+    productId: string;
+    tone?: "default" | "overlay";
+}) {
     const router = useRouter();
     const sessionStatus = useAuthStore((state) => state.sessionStatus);
     const favouriteIdsQuery = useFavouriteIds();
@@ -27,6 +33,7 @@ export function ProductFavouriteControl({ productId }: { productId: string }) {
         <FavouriteButton
             pressed={favourited}
             disabled={isBusy}
+            tone={tone}
             label={
                 sessionStatus !== "authenticated"
                     ? "Sign in to save"

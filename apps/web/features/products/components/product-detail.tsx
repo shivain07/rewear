@@ -30,7 +30,7 @@ export function ProductDetail({ productId }: { productId: string }) {
     if (productQuery.isLoading) {
         return (
             <div className="grid gap-8 lg:grid-cols-2" role="status" aria-label="Loading listing">
-                <Skeleton className="aspect-[4/5] w-full rounded-none" />
+                <Skeleton className="aspect-[4/5] w-full rounded-[10px]" />
                 <div className="grid content-start gap-3">
                     <Skeleton className="h-8 w-2/3" />
                     <Skeleton className="h-4 w-1/3" />

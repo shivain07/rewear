@@ -6,10 +6,13 @@ export function LoadingSkeleton() {
         <div role="status" aria-label="Loading listings">
             <ProductGrid>
                 {Array.from({ length: 8 }, (_, index) => (
-                    <div key={index} className="grid gap-3">
-                        <Skeleton className="aspect-[4/5] w-full rounded-none" />
-                        <Skeleton className="h-4 w-2/3" />
-                        <Skeleton className="h-4 w-1/3" />
+                    <div key={index} className="min-w-0">
+                        <Skeleton className="aspect-[4/5] w-full rounded-[10px]" />
+                        <div className="grid gap-2 pt-2.5">
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-4 w-1/3" />
+                            <Skeleton className="h-4 w-1/2" />
+                        </div>
                     </div>
                 ))}
             </ProductGrid>

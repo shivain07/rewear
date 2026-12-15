@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { Heart, Search } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { InstallHintBanner } from "@/components/pwa/install-hint-banner";
@@ -12,6 +12,7 @@ import { Footer } from "@/components/layout/footer";
 import { HeaderShortcuts, MobileNavigation } from "@/components/layout/mobile-navigation";
 import { SearchBar } from "@/components/layout/search-bar";
 import { AccountMenu } from "@/features/auth/components/account-menu";
+import { BrandLink } from "@/components/layout/brand-link";
 import { appRoutes } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
@@ -23,21 +24,23 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
     const mobileSearchOpen = useUiStore((state) => state.mobileSearchOpen);
     const setMobileSearchOpen = useUiStore((state) => state.setMobileSearchOpen);
     const toggleMobileSearch = useUiStore((state) => state.toggleMobileSearch);
-    const sellHref = sessionStatus === "authenticated" ? appRoutes.sell : appRoutes.login;
+    const signedIn = sessionStatus === "authenticated";
+    const sellHref = signedIn ? appRoutes.sell : appRoutes.login;
+    const favouritesHref = signedIn ? appRoutes.favourites : appRoutes.login;
 
     useEffect(() => {
         setMobileSearchOpen(false);
     }, [pathname, setMobileSearchOpen]);
 
     return (
-        <div className="flex min-h-svh flex-col bg-background text-foreground">
-            <header className="sticky top-0 z-40 border-b border-border bg-background">
-                <div className="page flex h-(--header-height) items-center gap-3">
-                    <Link href={appRoutes.landing} className="type-body font-semibold tracking-tight">
-                        ReWear
-                    </Link>
+        <div className="flex min-h-svh flex-col overflow-x-clip bg-background text-foreground">
+            <header className="sticky top-0 z-40 border-b border-border bg-card">
+                <div className="page flex h-(--header-height) items-center gap-2 sm:gap-3">
+                    <BrandLink />
                     <div className="hidden min-w-0 flex-1 md:block">
-                        <SearchBar id="marketplace-search" className="mx-auto max-w-xl" />
+                        <Suspense fallback={<div className="mx-auto h-(--control-height) max-w-2xl" />}>
+                            <SearchBar id="marketplace-search" className="mx-auto max-w-2xl" />
+                        </Suspense>
                     </div>
                     <div className="ml-auto flex items-center gap-1">
                         <button
@@ -49,6 +52,13 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
                         >
                             <Search />
                         </button>
+                        <Link
+                            href={favouritesHref}
+                            aria-label="Favourites"
+                            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}
+                        >
+                            <Heart />
+                        </Link>
                         <HeaderShortcuts />
                         <div className="hidden md:block">
                             <AccountMenu />
@@ -63,11 +73,13 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
                 </div>
                 {mobileSearchOpen ? (
                     <div className="page pb-3 md:hidden">
-                        <SearchBar
-                            id="marketplace-search-mobile"
-                            autoFocus
-                            onSubmitted={() => setMobileSearchOpen(false)}
-                        />
+                        <Suspense fallback={<div className="h-(--control-height)" />}>
+                            <SearchBar
+                                id="marketplace-search-mobile"
+                                autoFocus
+                                onSubmitted={() => setMobileSearchOpen(false)}
+                            />
+                        </Suspense>
                     </div>
                 ) : null}
                 <div className="border-t border-border">

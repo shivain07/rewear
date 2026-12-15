@@ -1,6 +1,6 @@
 # ReWear — Development Progress
 
-Last updated: 15 December 2026 (legal pages for publish / Google OAuth)
+Last updated: 15 December 2026 (search page layout and product cards)
 
 ## 1. Current Project Status
 
@@ -339,7 +339,8 @@ After authentication, continue in this order.
 - [x] Product listing page. Search (`/search`) loads `GET /api/products` with TanStack Query infinite pagination. The response is `{ success, data: Product[], pagination: { limit, hasMore, nextCursor } }`.
 - [x] Public landing page at `/` with a hero, how-it-works, and buyer/seller sections. Login and registration still land on `/home`.
 - [x] Signed-in home at `/home`. Shows the account email, role, and join date, plus the first page of newest listings (`limit` 6). Anonymous visits redirect to `/login` after session restore.
-- [x] Product cards. Show image, title, price, stock, category, size, condition, and listing type.
+- [x] Product cards. Show image, title, price, size, condition, and a sale/rent badge. Photos sit in a fixed 4:5 frame with the whole item visible. Hover lifts the photo slightly. Listings with more than one image show previous/next arrows on hover. Location is not on the product list payload, so cards do not show it.
+- [x] Search page layout. Wider page, four columns from 1280px, three from 768px, two on phones. Desktop filters sit in a sidebar. Smaller screens use a Filter button and bottom sheet. The same URL filters still apply.
 - [x] Product detail page. `/product/[id]` loads `GET /api/products/:id`. Cards on `/search` and `/home` link there. The gallery uses `detailUrl` and can switch photos.
 - [x] Start a conversation. The button posts `POST /api/requests` with the listing's matching type (`purchase` for sale, `rent` for rent) and the buyer's message. That request creates the conversation. Success opens `/messages/[conversationId]`.
 - [x] Product filters and search. Search, category, size, condition, listing type, min/max price, and sort are applied through the URL and `browseProductsSchema`.

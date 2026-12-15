@@ -10,12 +10,15 @@ import { cn } from "@/lib/utils";
 
 function CategoryLinks({ activeCategory }: { activeCategory: string | null }) {
     return (
-        <nav aria-label="Categories" className="flex items-center gap-5 overflow-x-auto py-2">
+        <nav
+            aria-label="Categories"
+            className="flex items-center gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
             <Link
                 href={appRoutes.search}
                 className={cn(
-                    "type-body shrink-0 text-muted-foreground hover:text-foreground",
-                    !activeCategory && "font-medium text-foreground",
+                    "shrink-0 border-b-2 border-transparent py-2.5 text-sm text-muted-foreground hover:text-foreground",
+                    !activeCategory && "border-foreground font-medium text-foreground",
                 )}
             >
                 All
@@ -29,8 +32,8 @@ function CategoryLinks({ activeCategory }: { activeCategory: string | null }) {
                         href={`${appRoutes.search}?category=${encodeURIComponent(category.query)}`}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                            "type-body shrink-0 text-muted-foreground hover:text-foreground",
-                            active && "font-medium text-foreground",
+                            "shrink-0 border-b-2 border-transparent py-2.5 text-sm text-muted-foreground hover:text-foreground",
+                            active && "border-foreground font-medium text-foreground",
                         )}
                     >
                         {category.label}
